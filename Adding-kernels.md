@@ -1,0 +1,19 @@
+# How to add new kernel to conda enviroment
+## Adding py2 kernel to py3 conda env
+
+http://ipython.readthedocs.io/en/latest/install/kernel_install.html#kernels-for-python-2-and-3
+
+https://github.com/jupyter/jupyter/issues/278
+
+```bash
+source activate <jh_py3_env>
+jupyter-kernelspec list  # list kernels
+sudo apt install python-pip  # install pip2
+pip2 install --upgrade pip  # upgrade pip2
+# now we can install with pip2 by using python2 -m pip
+python2 -m pip install ipykernel
+# install the python 2kernelspec system-wide. Add --user to install it just for you
+python2 -m ipykernel install
+# python2 -m ipykernel install --user
+jupyter-kernelspec list
+```

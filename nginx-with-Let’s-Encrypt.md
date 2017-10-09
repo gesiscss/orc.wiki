@@ -26,6 +26,7 @@ sudo nginx -t
 sudo systemctl restart nginx
 ```
 
+Auto renew every monday:
 ```
 sudo crontab -e
 # add

@@ -14,6 +14,17 @@ sudo certbot --nginx -d notebooks.gesis.org
 # certbot edits default config file!
 sudo vim /etc/nginx/sites-available/default
 
+For high-quality SSL configuration, we also generate Diffie-Helman parameters. This can take a few minutes:
+```
+openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
+sudo vim /etc/nginx/sites-available/default
+# add this line in sever block
+ssl_dhparam /etc/ssl/certs/dhparam.pem;
+
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
 sudo crontab -e
 # add
 MAILTO=kenan.erdogan@gesis.org

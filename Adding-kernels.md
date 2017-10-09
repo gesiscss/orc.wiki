@@ -19,8 +19,36 @@ jupyter-kernelspec list
 ```
 
 ## R kernel
+
+### Install r essentials with Anaconda
 https://www.anaconda.com/developer-blog/jupyter-and-conda-r/
 
-`conda install -c r r-essentials`
+```
+source activate <jh3>
+conda install -c r r-essentials
+```
 
-There was an error due to libxrender1 and sudo apt-get install libxrender1 solved the problem (https://github.com/jupyter/docker-stacks/issues/54).
+
+
+You can add the R channel to your defaults with: https://github.com/jupyterhub/jupyterhub/issues/899#issuecomment-266996838
+
+```
+conda config --add channels r
+```
+
+### Get latest R from cran
+https://www.digitalocean.com/community/tutorials/how-to-install-r-on-ubuntu-16-04-2
+
+To check R version: `R --version`
+
+To start R on console: `sudo -i R`
+
+### Install ir kernel
+
+https://irkernel.github.io/installation/#source-panel
+
+### Notes:
+https://stackoverflow.com/questions/20923209/problems-installing-the-devtools-package --> solved problem by installing `devtools` during R kernel installation
+
+
+There was an error due to libxrender1 and `sudo apt-get install libxrender1` solved the problem (https://github.com/jupyter/docker-stacks/issues/54).

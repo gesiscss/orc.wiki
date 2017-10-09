@@ -17,3 +17,10 @@ python2 -m ipykernel install
 # python2 -m ipykernel install --user
 jupyter-kernelspec list
 ```
+
+## R kernel
+https://www.anaconda.com/developer-blog/jupyter-and-conda-r/
+
+`conda install -c r r-essentials`
+
+There was an error due to libxrender1 and sudo apt-get install libxrender1 solved the problem (https://github.com/jupyter/docker-stacks/issues/54).

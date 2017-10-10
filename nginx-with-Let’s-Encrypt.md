@@ -1,6 +1,12 @@
 # nginx
 `sudo apt-get install nginx`
 
+## Logs
+```
+tail -f /var/log/nginx/error.log
+journalctl -u nginx.service --follow
+```
+
 # Let’s Encrypt
 Better always first read certbot documentation. It is updated frequently:
 

@@ -6,6 +6,12 @@
 tail -f /var/log/nginx/error.log
 journalctl -u nginx.service --follow
 ```
+## Test nginx
+```
+sudo nginx -t
+service nginx configtest
+sudo systemctl restart nginx
+```
 
 # Let’s Encrypt
 Better always first read certbot documentation. It is updated frequently:
@@ -46,3 +52,9 @@ Example conf:
 http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
 
 [nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/b5b3a597cfad203fc5b5d5b25d95915b00d04382/deployment/jhub_nginx.conf)
+
+Once conf file is ready, add it into `/etc/nginx/sites-available`:
+```
+cd /etc/nginx/sites-enabled
+sudo ln -s ../sites-available/jhub_nginx.conf jhub_nginx.conf
+```

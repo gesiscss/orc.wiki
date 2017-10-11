@@ -153,8 +153,9 @@ wget http://hg.nginx.org/pkg-oss/archive/tip.tar.gz
 tar -xzvf tip.tar.gz
 cd pkg-oss-6abe647cb47e/  # resulting folder may have different name
 
+nginx -v  # -> 1.13.6
 # TODO in docu, it says we have to run this command as root --> first `su root`
-sudo ./build_module.sh -v 1.13.6 https://github.com/nginx-shib/nginx-http-shibboleth.git  # there may be a newer version of nginx, so first do `nginx -t`
+sudo ./build_module.sh -v 1.13.6 https://github.com/nginx-shib/nginx-http-shibboleth.git  # there may be a newer version of nginx, so first do `nginx -v`
 cd /home/kenan/
 mv debuild shibboleth-mod-nginx
 cd shibboleth-mod-nginx/

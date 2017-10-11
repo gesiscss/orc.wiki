@@ -30,7 +30,7 @@ sudo mv shibboleth2_0.xml shibboleth2.xml
 
 `cd /etc/systemd/system`
 
-`sudo vim shibauthorizer.socket`
+`sudo vim shibauthorizer.socket`:
 
 ```
 [Unit]
@@ -46,7 +46,7 @@ SocketMode=0666
 WantedBy=sockets.target
 ```
 
-`sudo vim shibresponder.socket`
+`sudo vim shibresponder.socket`:
 
 ```
 [Unit]
@@ -62,7 +62,7 @@ SocketMode=0666
 WantedBy=sockets.target
 ```
 
-`sudo vim shibauthorizer.service`
+`sudo vim shibauthorizer.service`:
 
 ```
 [Unit]
@@ -82,7 +82,7 @@ StandardInput=socket
 WantedBy=multi-user.target
 ```
 
-`sudo vim shibresponder.service`
+`sudo vim shibresponder.service`:
 
 ```
 [Unit]
@@ -112,7 +112,66 @@ journalctl -xn  #  to get detailed log!
 ```
 
 # nginx
+https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 ## Installation
 
-## COnfiguration
+`cd /etc/apt/sources.list.d/`
+
+`sudo vim nginx.list`:
+
+```
+deb http://nginx.org/packages/ubuntu/ xenial nginx
+deb-src http://nginx.org/packages/ubuntu/ xenial nginx
+deb http://nginx.org/packages/mainline/ubuntu/ xenial nginx
+deb-src http://nginx.org/packages/mainline/ubuntu/ xenial nginx
+```
+
+```
+cd ~
+curl -OL "http://nginx.org/keys/nginx_signing.key"
+sudo apt-key add nginx_signing.key
+sudo apt-get update
+sudo apt-get install -t xenial nginx
+nginx -v
+```
+
+`cd /etc/apt/preferences.d`
+
+`sudo vim nginx`:
+
+```
+Package: nginx
+Pin: release o=nginx
+Pin-Priority: 600
+```
+
+```
+cd ~
+sudo apt-get install build-essential fakeroot
+wget http://hg.nginx.org/pkg-oss/archive/tip.tar.gz
+tar -xzvf tip.tar.gz
+cd pkg-oss-6abe647cb47e/  # resulting folder may have different name
+
+# TODO in docu, it says we have to run this command as root --> first `su root`
+sudo ./build_module.sh -v 1.13.6 https://github.com/nginx-shib/nginx-http-shibboleth.git  # there may be a newer version of nginx, so first do `nginx -t`
+cd /home/kenan/
+mv debuild shibboleth-mod-nginx
+cd shibboleth-mod-nginx/
+sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb
+```
+
+`ls -alh /etc/nginx/modules/`:
+```
+ngx_http_shibboleth_module-debug.so
+ngx_http_shibboleth_module.so
+```
+## Configuration
+`sudo vim /etc/nginx/nginx.conf`:
+
+```
+# add to end
+load_module modules/ngx_http_shibboleth_module.so;
+```
+
+TODO put link to last nginx conf in repo

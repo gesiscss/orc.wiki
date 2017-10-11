@@ -53,8 +53,10 @@ http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
 
 [nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/b5b3a597cfad203fc5b5d5b25d95915b00d04382/deployment/jhub_nginx.conf)
 
-Once conf file is ready, add it into `/etc/nginx/sites-available`:
+Once conf file is ready, first `git pull`:
 ```
+cd /etc/nginx/sites-available
+sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx.conf jhub
 cd /etc/nginx/sites-enabled
 sudo ln -s ../sites-available/jhub jhub
 ```

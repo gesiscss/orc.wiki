@@ -56,5 +56,8 @@ http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
 Once conf file is ready, add it into `/etc/nginx/sites-available`:
 ```
 cd /etc/nginx/sites-enabled
-sudo ln -s ../sites-available/jhub_nginx.conf jhub_nginx.conf
+sudo ln -s ../sites-available/jhub jhub
 ```
+
+
+# TODO add link to shiboleth with nginx conf headlin

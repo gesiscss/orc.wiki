@@ -59,5 +59,4 @@ cd /etc/nginx/sites-enabled
 sudo ln -s ../sites-available/jhub jhub
 ```
 
-
-# TODO add link to shiboleth with nginx conf headlin
+[nginx conf for Shibboleth FastCGI](Shibboleth-with-nginx#configuration)

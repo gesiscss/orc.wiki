@@ -173,5 +173,12 @@ ngx_http_shibboleth_module.so
 # add to beginning of file
 load_module modules/ngx_http_shibboleth_module.so;
 ```
+Once conf file is ready:
+```
+cd /etc/nginx/conf.d
+sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx.conf jhub.conf
+sudo nginx -t
+sudo systemctl restart nginx
+```
 
-TODO put link to last nginx conf in repo
+[Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx.conf)

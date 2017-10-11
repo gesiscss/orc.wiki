@@ -105,7 +105,13 @@ WantedBy=multi-user.target
 ```
 sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
 sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
+```
 
+## Shibboleth logs
+```
+sudo systemctl status shibd.service
+journalctl -u shibd.service
+...
 journalctl -u shibauthorizer.service
 journalctl -u shibauthorizer.service --follow
 journalctl -xn  #  to get detailed log!

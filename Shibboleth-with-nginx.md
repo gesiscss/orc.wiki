@@ -170,7 +170,7 @@ ngx_http_shibboleth_module.so
 `sudo vim /etc/nginx/nginx.conf`:
 
 ```
-# add to end
+# add to beginning of file
 load_module modules/ngx_http_shibboleth_module.so;
 ```
 

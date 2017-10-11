@@ -51,7 +51,7 @@ Example conf:
 
 http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
 
-[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/b5b3a597cfad203fc5b5d5b25d95915b00d04382/deployment/jhub_nginx.conf)
+[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/6e53966e345dedd3ab752e47dfbf7ae57012e041/deployment/nginx/jhub_nginx.conf)
 
 Once conf file is ready:
 ```

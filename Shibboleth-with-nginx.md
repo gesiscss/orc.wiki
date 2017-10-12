@@ -107,6 +107,14 @@ sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder
 sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
 ```
 
+## Configuration
+
+TODO
+
+```
+sudo systemctl restart shibd.service shibauthorizer.service shibauthorizer.socket shibresponder.service shibresponder.socket
+```
+
 ## Shibboleth logs
 ```
 sudo systemctl status shibd.service

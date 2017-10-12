@@ -134,6 +134,12 @@ journalctl -u shibauthorizer.service --follow
 journalctl -xn  #  to get detailed log!
 ```
 
+## Test shibboleth
+
+https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
+
+`sudo shibd -t`
+
 ## Shibboleth directories
 
 - /etc/shibboleth -> Configuration directory of Shibboleth. The main configuration file is shibboleth2.xml. 

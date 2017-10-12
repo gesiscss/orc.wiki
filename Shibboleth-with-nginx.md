@@ -8,9 +8,11 @@ Most important links:
 - https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/CONFIG.rst
 - https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
-## Installation:
+## Installation and Configuration
 ```
 sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2-utils
+```
+```
 sudo shib-keygen
 # writing new private key to '/etc/shibboleth/sp-key.pem'
 cd /etc/shibboleth
@@ -25,8 +27,18 @@ sudo mv shibboleth2_0.xml shibboleth2.xml
 # TODO link these files from git repo
 # TODO put github links of updated these files
 ```
+```
+cd /etc/shibboleth
+sudo ln -s /home/kenan/ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
+sudo ln -s /home/kenan/ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
+```
 
-## Shibboleth FastCGI authorizer and responder services
+```
+sudo systemctl restart shibd.service shibauthorizer.service shibauthorizer.socket shibresponder.service shibresponder.socket
+```
+
+### Shibboleth FastCGI authorizer and responder services
+[Some info](https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPFastCGIConfig)
 
 `cd /etc/systemd/system`
 
@@ -105,20 +117,6 @@ WantedBy=multi-user.target
 ```
 sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
 sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
-```
-
-## Configuration
-
-TODO
-
-```
-cd /etc/shibboleth
-sudo ln -s /home/kenan/ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
-sudo ln -s /home/kenan/ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
-```
-
-```
-sudo systemctl restart shibd.service shibauthorizer.service shibauthorizer.socket shibresponder.service shibresponder.socket
 ```
 
 ## Shibboleth logs

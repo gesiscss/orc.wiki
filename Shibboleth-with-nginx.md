@@ -134,6 +134,14 @@ journalctl -u shibauthorizer.service --follow
 journalctl -xn  #  to get detailed log!
 ```
 
+## Shibboleth directories
+
+- /etc/shibboleth -> Configuration directory of Shibboleth. The main configuration file is shibboleth2.xml. 
+- /var/log/shibboleth -> Log directory where logs are written to. The most important log file is the shibd.log file that should be consulted in case of problems. 
+- /var/run/shibboleth -> Runtime directory where process ID and socket files are stored. 
+- /var/cache/shibboleth -> Cache directory where metadata backup and CRL files are stored. 
+- /etc/init.d -> Init script directory where the startup script for the shibd daemon is stored. 
+
 # nginx
 https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 

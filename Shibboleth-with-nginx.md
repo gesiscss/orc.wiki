@@ -112,6 +112,12 @@ sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.
 TODO
 
 ```
+cd /etc/shibboleth
+sudo ln -s /home/kenan/ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
+sudo ln -s /home/kenan/ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
+```
+
+```
 sudo systemctl restart shibd.service shibauthorizer.service shibauthorizer.socket shibresponder.service shibresponder.socket
 ```
 

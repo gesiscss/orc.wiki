@@ -222,6 +222,7 @@ ngx_http_shibboleth_module.so
 ```
 # add to beginning of file
 load_module modules/ngx_http_shibboleth_module.so;
+load_module modules/ngx_http_headers_more_filter_module.so;
 ```
 Once conf file is ready:
 ```

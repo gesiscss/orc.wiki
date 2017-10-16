@@ -7,6 +7,7 @@ https://github.com/nginx-shib/nginx-http-shibboleth
 Most important links:
 - https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/CONFIG.rst
 - https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
+- https://www.aai.dfn.de/dokumentation/service-provider/konfiguration/
 
 ## Installation and Configuration
 ```
@@ -31,6 +32,8 @@ sudo mv shibboleth2_0.xml shibboleth2.xml
 cd /etc/shibboleth
 sudo ln -s /home/kenan/ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
 sudo ln -s /home/kenan/ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
+
+sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
 ```
 
 ```

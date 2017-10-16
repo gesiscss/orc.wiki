@@ -204,6 +204,10 @@ sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb
 ngx_http_shibboleth_module-debug.so
 ngx_http_shibboleth_module.so
 ```
+`sudo vim /etc/nginx/shib_fastcgi_params`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_fastcgi_params
+
+`sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+
 ## Configuration
 `sudo vim /etc/nginx/nginx.conf`:
 

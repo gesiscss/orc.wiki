@@ -197,10 +197,18 @@ cd /home/kenan/
 mv debuild shibboleth-mod-nginx
 cd shibboleth-mod-nginx/
 sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb
+cd ../pkg-oss-6abe647cb47e
+./build_module.sh -v 1.13.6 https://github.com/openresty/headers-more-nginx-module.git
+cd /home/kenan/
+mv debuild headers-more-mod-nginx
+cd headers-more-mod-nginx/
+sudo dpkg -i nginx-module-headersmore_1.13.6_amd64.deb
 ```
 
 `ls -alh /etc/nginx/modules/`:
 ```
+ngx_http_headers_more_filter_module-debug.so
+ngx_http_headers_more_filter_module.so
 ngx_http_shibboleth_module-debug.so
 ngx_http_shibboleth_module.so
 ```

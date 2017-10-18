@@ -7,7 +7,10 @@ sudo apt-get autoclean -y
 sudo apt-get install htop git -y
 ```
 
-# conda installation
+## Show full hostname and git branch name on the Linux prompt in color
+https://git.gesis.org/WikiWho/wikiwho_api/wikis/server#show-full-hostname-and-git-branch-name-on-the-linux-prompt-in-color
+
+## conda installation
 ```
 cd ~
 # https://www.anaconda.com/download/#linux

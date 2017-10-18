@@ -4,8 +4,7 @@ sudo apt-get upgrade
 sudo apt-get dist-upgrade
 sudo apt-get autoremove
 sudo apt-get autoclean
-sudo apt-get install htop
-sudo apt-get install git
+sudo apt-get install htop git
 ```
 
 # conda installation

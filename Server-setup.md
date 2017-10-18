@@ -22,7 +22,7 @@ conda upgrade --all -y
 ```
 ## Create a conda env
 ```
-tmux new -s jh3
+tmux new -s jhub
 
 conda create --name jh3 -y
 source activate jh3

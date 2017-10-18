@@ -7,37 +7,40 @@ https://github.com/nginx-shib/nginx-http-shibboleth
 Most important links:
 - https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/CONFIG.rst
 - https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
+- https://wiki.aai.dfn.de/de:shibsp
 - https://www.aai.dfn.de/dokumentation/service-provider/konfiguration/
+- https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPShibbolethXML
 
 ## Installation and Configuration
 ```
 sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2-utils
-```
-```
-sudo shib-keygen
-# writing new private key to '/etc/shibboleth/sp-key.pem'
+
+# Service provider credential files
+# sudo shib-keygen  - we have to get certificates from DFN
+# # writing new private key to '/etc/shibboleth/sp-key.pem'
 cd /etc/shibboleth
-# backup
+sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Nordrhein-Westfalen/L=Köln/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks.gesis.org'
+# TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx) and rename to sp-key.pem and sp-cert.pem
+
+# Service provider conf files
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
-# get new files
-sudo wget https://uit.stanford.edu/sites/default/files/2017/02/07/attribute-map.xml
-sudo wget ```https://uit.stanford.edu/sites/default/files/2016/03/15/shibboleth2_0.xml
-sudo mv shibboleth2_0.xml shibboleth2.xml
-# TODO Replace PROVIDERID, EMAIL, SSLCERT, SSLKEY placeholders in shibboleth2.xml with the actual values for entity id of your service provider (https://hostname.stanford.edu/shibboleth), your email contact and the names sp-key.pem and sp-cert.pem.
-# TODO link these files from git repo
-# TODO put github links of updated these files
-```
-```
 cd /etc/shibboleth
-sudo ln -s /home/kenan/ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
-sudo ln -s /home/kenan/ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
-
+sudo mv shibboleth2.xml shibboleth2.xml.backup
+sudo mv attribute-map.xml attribute-map.xml.backup
+# https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/shibboleth2.xml
+sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
+# https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
+sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
+
+# Create log folder
+sudo mkdir /var/log/shibboleth
 ```
 
 ```
-sudo systemctl restart shibd.service shibauthorizer.service shibauthorizer.socket shibresponder.service shibresponder.socket
+sudo systemctl restart shibd.service 
+sudo shibd -t
 ```
 
 ### Shibboleth FastCGI authorizer and responder services
@@ -123,8 +126,8 @@ sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.
 ```
 
 ```
-sudo mkdir /var/log/shibboleth
 sudo systemctl restart shibauthorizer.service shibauthorizer.socket shibd.service shibresponder.service shibresponder.socket
+sudo shibd -t
 ```
 
 ## Shibboleth logs
@@ -135,6 +138,8 @@ journalctl -u shibd.service
 journalctl -u shibauthorizer.service
 journalctl -u shibauthorizer.service --follow
 journalctl -xn  #  to get detailed log!
+
+cd /var/log/shibboleth
 ```
 
 ## Test shibboleth
@@ -194,7 +199,8 @@ tar -xzvf tip.tar.gz
 cd pkg-oss-6abe647cb47e/  # resulting folder may have different name
 
 nginx -v  # -> 1.13.6
-# TODO in docu, it says we have to run this command as root --> first `su root`
+sudo su
+# TODO in docu, it says we have to run this command as root --> first `su root` or `sudo su`
 sudo ./build_module.sh -v 1.13.6 https://github.com/nginx-shib/nginx-http-shibboleth.git  # there may be a newer version of nginx, so first do `nginx -v`
 cd /home/kenan/
 mv debuild shibboleth-mod-nginx
@@ -215,9 +221,15 @@ ngx_http_headers_more_filter_module.so
 ngx_http_shibboleth_module-debug.so
 ngx_http_shibboleth_module.so
 ```
-`sudo vim /etc/nginx/shib_fastcgi_params`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_fastcgi_params
 
-`sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+```
+cd /etc/nginx
+sudo ln -s /home/.../ilcm/deployment/nginx/includes/shib_clear_headers shib_clear_headers
+sudo ln -s /home/.../ilcm/deployment/nginx/includes/shib_fastcgi_params shib_fastcgi_params
+
+# `sudo vim /etc/nginx/shib_fastcgi_params`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_fastcgi_params
+# `sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+```
 
 ## Configuration
 `sudo vim /etc/nginx/nginx.conf`:
@@ -236,3 +248,10 @@ sudo systemctl restart nginx
 ```
 
 [Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx.conf)
+
+# Restart and test both
+```
+sudo systemctl restart shibauthorizer.service shibauthorizer.socket shibd.service shibresponder.service shibresponder.socket nginx
+sudo shibd -t
+sudo nginx -t
+```

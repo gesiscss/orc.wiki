@@ -21,7 +21,7 @@ conda upgrade --all -y
 ```
 tmux new -s jh3
 
-conda create --name jh3
+conda create --name jh3 -y
 source activate jh3
 ```
 

@@ -74,6 +74,7 @@ git clone git@github.com:gesiscss/ilcm.git
 cd ilcm/jhub
 # pip install -U -r requirements.txt
 # jupyterhub --generate-config
+pip install -U -r ../requirements.txt
 sudo /home/.../anaconda3/envs/jh3/bin/jupyterhub -f ./jupyterhub_config.py
 ```
 

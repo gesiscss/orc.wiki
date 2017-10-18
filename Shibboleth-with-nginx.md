@@ -19,7 +19,7 @@ sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2
 # sudo shib-keygen  - we have to get certificates from DFN
 # # writing new private key to '/etc/shibboleth/sp-key.pem'
 cd /etc/shibboleth
-sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Nordrhein-Westfalen/L=Köln/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks.gesis.org'
+sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks.gesis.org'
 # TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx) and rename to sp-key.pem and sp-cert.pem
 
 # Service provider conf files

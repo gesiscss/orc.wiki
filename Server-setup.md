@@ -9,16 +9,17 @@ sudo apt-get install htop git
 
 # conda installation
 ```
+cd ~
 # https://www.anaconda.com/download/#linux
 wget "https://repo.continuum.io/archive/Anaconda3-5.0.0.1-Linux-x86_64.sh"
-bash Anaconda3-5.0.0-Linux-x86_64.sh
+bash Anaconda3-5.0.0.1-Linux-x86_64.sh 
 bash
 conda update conda
 conda upgrade --all
 ```
 ## Create a conda env
 ```
-tmux new -s jhub
+tmux new -s jh3
 
 conda create --name jh3
 source activate jh3

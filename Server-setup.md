@@ -1,10 +1,10 @@
 ```
 sudo apt-get update
-sudo apt-get upgrade
-sudo apt-get dist-upgrade
-sudo apt-get autoremove
-sudo apt-get autoclean
-sudo apt-get install htop git
+sudo apt-get upgrade -y
+sudo apt-get dist-upgrade -y
+sudo apt-get autoremove -y
+sudo apt-get autoclean -y
+sudo apt-get install htop git -y
 ```
 
 # conda installation
@@ -23,13 +23,15 @@ tmux new -s jh3
 
 conda create --name jh3 -y
 source activate jh3
+pip3 install --upgrade pip
+pip install --upgrade pip
 ```
 
 ## jupyterhub installation
 ```
-sudo apt-get install python3-pip
-sudo apt-get install npm nodejs-legacy
-sudo npm install -g configurable-http-proxy
+sudo apt-get install python3-pip -y
+sudo apt-get install npm nodejs-legacy -y
+sudo npm install -g configurable-http-proxy -y
 configurable-http-proxy
 # if there is error:  tornado.httpclient.HTTPError: HTTP 403: Forbidden
 # solution: https://github.com/jupyterhub/jupyterhub/issues/1377
@@ -37,18 +39,36 @@ configurable-http-proxy
 # ps aux | grep configurable-http-proxy
 # If there are, shut them down and try launching jupyterhub again.
 
-conda install -c conda-forge jupyterhub  # installs jupyterhub and proxy
-conda install notebook  # needed if running the notebook servers locally
+conda install -c conda-forge jupyterhub -y  # installs jupyterhub and proxy
+conda install notebook -y  # needed if running the notebook servers locally
 sudo pip3 install jupyterhub
 sudo pip3 install --upgrade notebook
-conda upgrade --all
+conda upgrade --all -y
+sudo apt-get update
+sudo apt-get upgrade -y
+sudo apt-get dist-upgrade -y
+sudo apt-get autoremove -y
+sudo apt-get autoclean -y
+```
+
+## Configure git
+https://help.github.com/articles/connecting-to-github-with-ssh/
+```
+ls -al ~/.ssh
+ssh-keygen -t rsa -b 4096 -C "xxx.xxx@gesis.org"
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_rsa
+cat ~/.ssh/id_rsa.pub
+# copy it to github or gitlab to deploy keys
 ```
 
 ## How to run jupyter hub
 ```
 # tmux ls
 # tmux a -t jhub
-cd /home/.../ilcm/jhub
+cd ~
+git clone git@github.com:gesiscss/ilcm.git
+cd ilcm/jhub
 # pip install -U -r requirements.txt
 # jupyterhub --generate-config
 sudo /home/.../anaconda3/envs/jh3/bin/jupyterhub -f ./jupyterhub_config.py

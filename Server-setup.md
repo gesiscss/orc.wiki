@@ -9,7 +9,8 @@ sudo apt-get install htop git
 
 # conda installation
 ```
-wget "https://repo.continuum.io/archive/Anaconda3-5.0.0-Linux-x86_64.sh"
+# https://www.anaconda.com/download/#linux
+wget "https://repo.continuum.io/archive/Anaconda3-5.0.0.1-Linux-x86_64.sh"
 bash Anaconda3-5.0.0-Linux-x86_64.sh
 bash
 conda update conda

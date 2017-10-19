@@ -19,12 +19,14 @@ Better always first read certbot documentation. It is updated frequently:
 - https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx
 - https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-16-04
 ```
-cd /etc/nginx/sites-available
+# this docu is for nginx version >= 1.13.6
+cd /etc/nginx/conf.d
 sudo vim default
-replace server_name _; with server_name notebooks.gesis.org;
-sudo certbot --nginx -d notebooks.gesis.org
-# certbot edits default config file!
-sudo vim /etc/nginx/sites-available/default
+# replace server_name localhost; with server_name notebooks.gesis.org;
+sudo certbot --nginx certonly -d notebooks.gesis.org
+# COPY necessray lines!
+sudo vim default
+# UNDO replace server_name localhost; with server_name notebooks.gesis.org;
 ```
 
 For high-quality SSL configuration, we also generate Diffie-Helman parameters. This can take a few minutes:

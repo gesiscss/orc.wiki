@@ -23,8 +23,6 @@ sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pe
 # TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx) and rename to sp-key.pem and sp-cert.pem
 
 # Service provider conf files
-sudo mv shibboleth2.xml shibboleth2.xml.backup
-sudo mv attribute-map.xml attribute-map.xml.backup
 cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup

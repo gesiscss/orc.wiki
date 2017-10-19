@@ -192,24 +192,22 @@ Pin-Priority: 600
 ```
 cd ~
 sudo apt-get install build-essential fakeroot
+# go to pkg-oss web site and download the latest version
 wget http://hg.nginx.org/pkg-oss/archive/tip.tar.gz
 tar -xzvf tip.tar.gz
 cd pkg-oss-6abe647cb47e/  # resulting folder may have different name
 
 nginx -v  # -> 1.13.6
 sudo su
-# TODO in docu, it says we have to run this command as root --> first `su root` or `sudo su`
 sudo ./build_module.sh -v 1.13.6 https://github.com/nginx-shib/nginx-http-shibboleth.git  # there may be a newer version of nginx, so first do `nginx -v`
-cd /home/kenan/
-mv debuild shibboleth-mod-nginx
-cd shibboleth-mod-nginx/
-sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb
-cd ../pkg-oss-6abe647cb47e
-./build_module.sh -v 1.13.6 https://github.com/openresty/headers-more-nginx-module.git
-cd /home/kenan/
-mv debuild headers-more-mod-nginx
-cd headers-more-mod-nginx/
-sudo dpkg -i nginx-module-headersmore_1.13.6_amd64.deb
+mv /root/debuild /root/shibboleth-mod-nginx
+sudo ./build_module.sh -v 1.13.6 https://github.com/openresty/headers-more-nginx-module.git
+mv /root/debuild /root/headers-more-mod-nginx
+CTRL+D  # back to sudo user
+cd ~
+sudo cp /root/shibboleth-mod-nginx/nginx-module-shibboleth_1.13.6_amd64.deb .
+sudo cp /root/headers-more-mod-nginx/nginx-module-headersmore_1.13.6_amd64.deb .
+sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb nginx-module-headersmore_1.13.6_amd64.deb
 ```
 
 `ls -alh /etc/nginx/modules/`:

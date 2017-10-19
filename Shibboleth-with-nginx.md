@@ -227,6 +227,10 @@ sudo ln -s /home/.../ilcm/deployment/nginx/includes/shib_fastcgi_params shib_fas
 # `sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
 ```
 
+## Let’s Encrypt
+
+https://github.com/gesiscss/ilcm/wiki/nginx-with-Let%E2%80%99s-Encrypt#lets-encrypt
+
 ## Configuration
 `sudo vim /etc/nginx/nginx.conf`:
 
@@ -244,6 +248,7 @@ sudo systemctl restart nginx
 ```
 
 [Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx.conf)
+
 [Dev nginx test conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx_test.conf)
 
 # Restart and test both

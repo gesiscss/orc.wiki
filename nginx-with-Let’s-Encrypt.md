@@ -34,7 +34,7 @@ For high-quality SSL configuration, we also generate Diffie-Helman parameters. T
 openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
 sudo vim # your nginx conf file -> ex: /etc/nginx/jhub_test_conf.conf
 # add this line in sever block
-ssl_dhparam /etc/ssl/certs/dhparam.pem;
+sudo ssl_dhparam /etc/ssl/certs/dhparam.pem;
 
 sudo nginx -t
 sudo systemctl restart nginx

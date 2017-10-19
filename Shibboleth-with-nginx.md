@@ -27,9 +27,9 @@ cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/shibboleth2.xml
-sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2.xml shibboleth2.xml
+sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
-sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map.xml attribute-map.xml
+sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
 
 # Create log folder
@@ -238,12 +238,13 @@ load_module modules/ngx_http_headers_more_filter_module.so;
 Once conf file is ready:
 ```
 cd /etc/nginx/conf.d
-sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx.conf jhub.conf
+sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx_test.conf jhub_test.conf
 sudo nginx -t
 sudo systemctl restart nginx
 ```
 
 [Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx.conf)
+[Dev nginx test conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx_test.conf)
 
 # Restart and test both
 ```

@@ -24,7 +24,7 @@ cd /etc/nginx/conf.d
 sudo vim default
 # replace server_name localhost; with server_name notebooks.gesis.org;
 sudo certbot --nginx certonly -d notebooks.gesis.org
-# COPY necessray lines!
+# COPY necessray lines! --> ex: /etc/nginx/jhub_test_conf.conf
 sudo vim default
 # UNDO replace server_name localhost; with server_name notebooks.gesis.org;
 ```
@@ -32,7 +32,7 @@ sudo vim default
 For high-quality SSL configuration, we also generate Diffie-Helman parameters. This can take a few minutes:
 ```
 openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
-sudo vim /etc/nginx/sites-available/default
+sudo vim # your nginx conf file -> ex: /etc/nginx/jhub_test_conf.conf
 # add this line in sever block
 ssl_dhparam /etc/ssl/certs/dhparam.pem;
 

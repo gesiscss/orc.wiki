@@ -23,6 +23,7 @@ http://florian.frings.git.gesis.org/hugo-pages/
 ```
 
 or follow GitLab Pages documentation: https://git.gesis.org/help/user/project/pages/index.md
+
 3. Links for installation:
 
 - https://docs.gitlab.com/runner/install/linux-repository.html

@@ -20,7 +20,9 @@ sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2
 # # writing new private key to '/etc/shibboleth/sp-key.pem'
 cd /etc/shibboleth
 sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
-# TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx) and rename to sp-key.pem and sp-cert.pem
+# TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx)
+sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
+sudo ln -s key.pem sp-key.pem
 
 # Service provider conf files
 cd /etc/shibboleth

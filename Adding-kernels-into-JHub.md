@@ -20,6 +20,14 @@ jupyter-kernelspec list
 
 ## R kernel
 
+### R pre-requisites
+```
+sudo apt-get update && \
+    sudo apt-get install -y --no-install-recommends \
+    fonts-dejavu \
+    gfortran \
+    gcc && sudo apt-get clean
+```
 ### Install r essentials with Anaconda
 https://www.anaconda.com/developer-blog/jupyter-and-conda-r/
 

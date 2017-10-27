@@ -31,6 +31,7 @@ sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
 sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
+sudo wget https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
 
 # Create log folder
 sudo mkdir /var/log/shibboleth

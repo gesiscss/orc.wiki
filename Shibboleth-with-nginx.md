@@ -178,6 +178,7 @@ cd ~
 curl -OL "http://nginx.org/keys/nginx_signing.key"
 sudo apt-key add nginx_signing.key
 sudo apt-get update
+# sudo apt-get install -t xenial nginx=1.13.*
 sudo apt-get install -t xenial nginx
 nginx -v
 ```

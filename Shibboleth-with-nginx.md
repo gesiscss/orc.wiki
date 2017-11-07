@@ -54,13 +54,13 @@ sudo shibd -t
 
 `cd /etc/systemd/system`
 
-`sudo vim shibauthorizer.socket`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibauthorizer.service
-
-`sudo vim shibresponder.socket`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibauthorizer.socket
-
-`sudo vim shibauthorizer.service`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibresponder.service
-
-`sudo vim shibresponder.service`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibresponder.socket
+https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd
+```
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibauthorizer.service shibauthorizer.service 
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibresponder.socket shibresponder.socket 
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibresponder.service shibresponder.service 
+```
 
 ```
 sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service

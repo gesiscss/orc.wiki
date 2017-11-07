@@ -184,10 +184,12 @@ https://github.com/gesiscss/ilcm/wiki/nginx-with-Let%E2%80%99s-Encrypt#lets-encr
 load_module modules/ngx_http_shibboleth_module.so;
 load_module modules/ngx_http_headers_more_filter_module.so;
 ```
+
 Once conf file is ready:
 ```
 cd /etc/nginx/conf.d
-sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx_test.conf jhub_test.conf
+sudo cp /home/lxadmin/ilcm/deployment/nginx/jhub_nginx_test_docker.conf jhub_nginx_test_docker.conf 
+# sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx_test.conf jhub_test.conf
 sudo nginx -t
 # if there is error saying that port 80 is already in use
 # check what is using that port and kill the process

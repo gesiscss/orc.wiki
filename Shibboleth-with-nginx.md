@@ -22,8 +22,8 @@ cd /etc/shibboleth
 sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
 # TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx)
 
-sudo mv key.pem  sp-key.pem
 sudo cp /home/lxadmin/ilcm/deployment/shibboleth/notebooks-test_gesis_org/cert-9294370318773125547423868721.pem sp-cert.pem
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/notebooks-test_gesis_org/key.pem  sp-key.pem
 # sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
 # sudo ln -s key.pem sp-key.pem
 

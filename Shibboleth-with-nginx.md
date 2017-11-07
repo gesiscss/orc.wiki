@@ -21,19 +21,24 @@ sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2
 cd /etc/shibboleth
 sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
 # TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx)
-sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
-sudo ln -s key.pem sp-key.pem
+
+sudo mv key.pem  sp-key.pem
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/notebooks-test_gesis_org/cert-9294370318773125547423868721.pem sp-cert.pem
+# sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
+# sudo ln -s key.pem sp-key.pem
 
 # Service provider conf files
 cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/shibboleth2.xml
-sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
+# sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
-sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
+sudo cp /home/lxadmin/ilcm/deployment/shibboleth/attribute-map_test.xml  attribute-map.xml
+# sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
-sudo wget https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
+sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
 
 # Create log folder
 sudo mkdir /var/log/shibboleth
@@ -49,77 +54,13 @@ sudo shibd -t
 
 `cd /etc/systemd/system`
 
-`sudo vim shibauthorizer.socket`:
+`sudo vim shibauthorizer.socket`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibauthorizer.service
 
-```
-[Unit]
-Description=Shibboleth FastCGI Authorizer socket
+`sudo vim shibresponder.socket`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibauthorizer.socket
 
-[Socket]
-ListenStream=/var/run/shibboleth/shibauthorizer.sock
-SocketUser=_shibd
-SocketGroup=_shibd
-SocketMode=0666
+`sudo vim shibauthorizer.service`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibresponder.service
 
-[Install]
-WantedBy=sockets.target
-```
-
-`sudo vim shibresponder.socket`:
-
-```
-[Unit]
-Description=Shibboleth FastCGI Responder socket
-
-[Socket]
-ListenStream=/var/run/shibboleth/shibresponder.sock
-SocketUser=_shibd
-SocketGroup=_shibd
-SocketMode=0666
-
-[Install]
-WantedBy=sockets.target
-```
-
-`sudo vim shibauthorizer.service`:
-
-```
-[Unit]
-Description=Shibboleth FastCGI Authorizer
-After=network.target shibd.service
-Wants=shibd.service
-Requires=shibauthorizer.socket
-
-[Service]
-User=_shibd
-Group=_shibd
-WorkingDirectory=/etc/shibboleth
-ExecStart=/usr/lib/x86_64-linux-gnu/shibboleth/shibauthorizer
-StandardInput=socket
-
-[Install]
-WantedBy=multi-user.target
-```
-
-`sudo vim shibresponder.service`:
-
-```
-[Unit]
-Description=Shibboleth FastCGI Responder
-After=network.target shibd.service
-Wants=shibd.service
-Requires=shibresponder.socket
-
-[Service]
-User=_shibd
-Group=_shibd
-WorkingDirectory=/etc/shibboleth
-ExecStart=/usr/lib/x86_64-linux-gnu/shibboleth/shibresponder
-StandardInput=socket
-
-[Install]
-WantedBy=multi-user.target
-```
+`sudo vim shibresponder.service`: https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd/shibresponder.socket
 
 ```
 sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service

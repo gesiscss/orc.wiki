@@ -39,6 +39,8 @@ kubelet --version version  # Kubernetes v1.8.3
 ls -alh /etc/kubernetes
 ls -alh /etc/kubernetes/manifests/  # conf files
 ls -alh /etc/kubernetes/pki  # certs
+
+sudo ls -alh /var/lib/docker/containers
 ```
 
 ### Notes on initilazing kubernetes
@@ -60,6 +62,14 @@ kubectl get all --all-namespaces
 
 cat /home/ubuntu/.kube/config
 kubectl config view
+
+kubectl delete <pod>
+kubectl delete namespace <namespace>
+
+kubectl cluster-info
+kubectl get pods --namespace=kube-system
+kubectl logs heapster-5d67855584-bsf6v --namespace=kube-system
+kubectl get services --namespace=kube-system monitoring-grafana monitoring-influxdb
 ```
 
 ### Example app
@@ -115,11 +125,6 @@ kubectl create -f ./
 # kubectl create -f deploy/kube-config/influxdb/
 kubectl create -f ../rbac/heapster-rbac.yaml
 ```
-
-kubectl cluster-info
-get pods --namespace=kube-system
-kubectl logs heapster-5d67855584-bsf6v --namespace=kube-system
-kubectl get services --namespace=kube-system monitoring-grafana monitoring-influxdb
 
 ### Fix permission error
 

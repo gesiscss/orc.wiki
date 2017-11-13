@@ -12,7 +12,7 @@ Stop nginx if running: `sudo systemctl stop nginx`
 List actively used ports: `netstat -ntlp | grep LISTEN`
 
 Disable swap:
-```
+```bash
 cat /proc/swaps
 swapoff
 ```
@@ -21,13 +21,13 @@ Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-fir
 
 ### Important while installing flannel
 Run both of this:
-```
+```bash
 kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
 kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/k8s-manifests/kube-flannel-rbac.yml
 ```
 
 ### After installing docker, kubectl, kubeadm, kubelet
-```
+```bash
 systemctl daemon-reload
 systemctl restart docker
 systemctl restart kubelet
@@ -44,7 +44,7 @@ sudo ls -alh /var/lib/docker/containers
 ```
 
 ### Notes on initilazing kubernetes
-```
+```bash
 kubeadm init --pod-network-cidr=10.244.0.0/16  # for flannel network
 kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: kubeadm is in beta, please do not use it for production clusters.
@@ -55,7 +55,7 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 ```
 
 ### Useful commands
-```
+```bash
 kubectl get services --all-namespaces
 kubectl get deployment --all-namespaces
 kubectl get all --all-namespaces
@@ -75,39 +75,41 @@ kubectl get services --namespace=kube-system monitoring-grafana monitoring-influ
 ### Example app
 
 Start a new deployment with 1 pod
-```
+```bash
 kubectl run guids --image=alexellis2/guid-service:latest --port 9000
 kubectl get deployments
 kubectl get pods
 kubectl logs <podname>
 ```
 get pod id
-```
+```bash
 kubectl describe pod <podname> | grep IP:
 curl <pod_ip>:9000/guid
 ```
 expose deployment to service
-```
+```bash
 kubectl expose deployment/guids
+
+kubectl expose deployment/guids --type=NodePort  # --> http://18.195.78.165:32330/guid
 ```
 get service ip
-```
+```bash
 kubectl get services
 ```
 now you can curl by using service ip
-```
+```bash
 curl <service_ip>:9000/guid
 ```
 scale up
-```
+```bash
 kubectl scale deployment/guids --replicas=3
 ```
 now there are 3 pods and all has different ip
-```
+```bash
 kubectl get pods
 ```
 you can curl with service id and diff pods will run
-```
+```bash
 curl <service_ip>:9000/guid
 ```
 
@@ -118,7 +120,7 @@ Installation links:
 - heapster: https://github.com/kubernetes/heapster/blob/master/docs/influxdb.md
 
 ### How to have Heapster running
-```
+```bash
 git clone https://github.com/kubernetes/heapster.git
 cd heapster/deploy/kube-config/influxdb
 kubectl create -f ./
@@ -132,7 +134,7 @@ kubectl create -f ../rbac/heapster-rbac.yaml
 - https://github.com/kubernetes/dashboard/issues/1800
 
 `vim kube-dashboard-rbac-heapster.yml`:
-```
+```yaml
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
@@ -155,8 +157,20 @@ I am not sure if this command was useful: `kubectl create clusterrolebinding add
 
 https://github.com/kubernetes/dashboard/wiki/Accessing-dashboard
 
-```
+```bash
 kubectl proxy --address='172.31.28.111' --accept-hosts='^.*?$'
 kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
 but then anybody can access to dashboard!
+
+# Minikube
+
+https://kubernetes.io/docs/getting-started-guides/minikube/
+
+```bash
+minikube start
+minikube stop
+minikube delete
+
+minikube dashboard
+```

@@ -19,12 +19,9 @@ swapoff
 
 Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-firewall-is-off
 
-### Important while installing flannel
-Run both of this:
-```bash
-kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
-kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/k8s-manifests/kube-flannel-rbac.yml
-```
+## TODO
+
+Managing tokens and automating kubeadm: https://kubernetes.io/docs/admin/kubeadm/#manage-tokens
 
 ### After installing docker, kubectl, kubeadm, kubelet
 ```bash
@@ -51,14 +48,24 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-  kubeadm join --token 844b75.68d20661b979efb3 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:33d5ccb16a618c9f4465dae24fb7c01b32c121b35632e81b8212ba0920d29fbe
+kubeadm join --token fea8f9.511c9ac47afb7788 172.31.26.82:6443 --discovery-token-ca-cert-hash sha256:a6cfa85f65324d70d8948c93bba68653fc8a98629fd55f08f3ec52849054dc21
+
+kubectl get pods --namespace=kube-system
+kubectl get nodes
+```
+
+### Important while installing flannel
+Run both of this:
+```bash
+kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/kube-flannel.yml
+kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/master/Documentation/k8s-manifests/kube-flannel-rbac.yml
 ```
 
 ### Useful commands
 ```bash
+kubectl get all --all-namespaces
 kubectl get services --all-namespaces
 kubectl get deployment --all-namespaces
-kubectl get all --all-namespaces
 
 cat /home/ubuntu/.kube/config
 kubectl config view
@@ -161,7 +168,7 @@ https://github.com/kubernetes/dashboard/wiki/Accessing-dashboard
 kubectl proxy --address='172.31.28.111' --accept-hosts='^.*?$'
 kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
-but then anybody can access to dashboard!
+but then anybody can access to dashboard! (FIXME)
 
 # Minikube
 
@@ -171,6 +178,9 @@ https://kubernetes.io/docs/getting-started-guides/minikube/
 minikube start
 minikube stop
 minikube delete
+
+minikube service hello-minikube --url
+minikube service proxy-public --url --namespace=jhub
 
 minikube dashboard
 ```

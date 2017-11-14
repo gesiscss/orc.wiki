@@ -48,7 +48,7 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-kubeadm join --token fea8f9.511c9ac47afb7788 172.31.26.82:6443 --discovery-token-ca-cert-hash sha256:a6cfa85f65324d70d8948c93bba68653fc8a98629fd55f08f3ec52849054dc21
+kubeadm join --token 325763.42c8b671ace68a0e 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:1939a104914e453284347981a9642b6d87497df1e9b771ca17da80fbabb125ee
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -184,3 +184,34 @@ minikube service proxy-public --url --namespace=jhub
 
 minikube dashboard
 ```
+
+# Jupyterhub installation with Helm
+
+https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
+
+## Fix permissions error
+
+`Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:jhub:default" cannot list nodes at the cluster scope`
+
+`vim jhub-role.yml`
+
+```yaml
+kind: ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: jhub-ns-rb
+subjects:
+- kind: ServiceAccount
+  name: default
+  namespace: jhub-ns
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+```
+
+`kubectl create -f jhub-role.yml`
+
+
+
+kubectl --namespace=jhub-ns describe pvc 

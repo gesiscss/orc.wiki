@@ -48,7 +48,7 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-  kubeadm join --token 678ffa.4e6bd1c5bde2696f 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:4d8346d7680549093e9bc9d88e25afc4c80c7f77cd373e3481f157b8ba1a7572
+  kubeadm join --token 244d2f.182ed15513b68db6 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:b56f3a7d114d228d89138fda3198f03f85df49fdfe88cfe22fee0d2c36d62361
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -98,6 +98,9 @@ expose deployment to service
 kubectl expose deployment/guids
 
 kubectl expose deployment/guids --type=NodePort  # --> http://18.195.78.165:32330/guid
+kubectl expose deployment/guids --type=NodePort  --target-port=9000
+kubectl expose deployment/guids --type=NodePort  --target-port=9000 --node-port=30030  # nodePort doesnt work
+# TODO kubectl expose deployment/guids --type=NodePort --help for more info - for nginx!
 ```
 get service IP and port
 ```bash
@@ -157,6 +160,7 @@ kubectl create -f ../rbac/heapster-rbac.yaml
 - https://github.com/kubernetes/dashboard/issues/1803
 - https://github.com/kubernetes/dashboard/issues/1800
 
+# NOTE this also fixes static files in sockshop app
 `vim kube-dashboard-rbac-heapster.yml`:
 ```yaml
 kind: ClusterRoleBinding
@@ -185,21 +189,6 @@ kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
 but then anybody can access to dashboard! (FIXME)
 
-# Minikube
-
-https://kubernetes.io/docs/getting-started-guides/minikube/
-
-```bash
-minikube start
-minikube stop
-minikube delete
-
-minikube service hello-minikube --url
-minikube service proxy-public --url --namespace=jhub
-
-minikube dashboard
-```
-
 # nfs-provisioner
 
 - https://github.com/kubernetes-incubator/external-storage/tree/master/nfs
@@ -216,8 +205,7 @@ git clone https://github.com/kubernetes-incubator/external-storage.git
 
 cd external-storage/nfs
 
-mkdir -p /tmp/nfs-provisioner
-
+sudo mkdir -p /tmp/nfs-provisioner
 sudo chcon -Rt svirt_sandbox_file_t /tmp/nfs-provisioner
 
 # deploy/kubernetes/auth/serviceaccount.yaml
@@ -393,4 +381,21 @@ roleRef:
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
 
 
-kubectl --namespace=jhub-ns describe pvc 
+kubectl --namespace=jhub-ns describe pvc
+
+
+
+# Minikube
+
+https://kubernetes.io/docs/getting-started-guides/minikube/
+
+```bash
+minikube start
+minikube stop
+minikube delete
+
+minikube service hello-minikube --url
+minikube service proxy-public --url --namespace=jhub
+
+minikube dashboard
+```

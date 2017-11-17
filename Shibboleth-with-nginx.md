@@ -32,11 +32,11 @@ cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/shibboleth2.xml
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
-# sudo ln -s /home/.../ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
+sudo cp ~/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
+# sudo ln -s ~/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
 # https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/attribute-map_test.xml  attribute-map.xml
-# sudo ln -s /home/.../ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
+sudo cp ~/ilcm/deployment/shibboleth/attribute-map_test.xml  attribute-map.xml
+# sudo ln -s ~/ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
 

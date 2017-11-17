@@ -72,6 +72,8 @@ cat ~/.ssh/id_rsa.pub
 cd ~
 git clone git@github.com:gesiscss/ilcm.git
 cd ilcm/jhub
+# source activate <conda_env_name>
+# which jupyterhub
 # pip install -U -r requirements.txt
 # jupyterhub --generate-config
 pip install -U -r ../requirements.txt

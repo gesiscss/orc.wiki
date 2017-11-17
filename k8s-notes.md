@@ -24,6 +24,20 @@ Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-fir
 Managing tokens and automating kubeadm: https://kubernetes.io/docs/admin/kubeadm/#manage-tokens
 
 ### After installing docker, kubectl, kubeadm, kubelet
+
+```bash
+# https://github.com/kubernetes/kubeadm/issues/193
+systemctl stop kubelet
+systemctl stop docker
+iptables --flush
+iptables -tnat --flush
+systemctl start kubelet
+systemctl start docker
+
+sysctl net.bridge.bridge-nf-call-iptables=1
+iptables -P FORWARD ACCEPT
+```
+
 ```bash
 systemctl daemon-reload
 systemctl restart docker
@@ -42,13 +56,18 @@ sudo ls -alh /var/lib/docker/containers
 
 ### Notes on initilazing kubernetes
 ```bash
+Error while initializing connection to Kubernetes apiserver. This most likely means that the cluster is misconfigured (e.g., it has invalid apiserver certificates or service accounts configuration) or the --apiserver-host param points to a server that does not exist. Reason: Get https://10.96.0.1:443/version: dial tcp 10.96.0.1:443: i/o timeout
+Refer to the troubleshooting guide for more information: https://github.com/kubernetes/dashboard/blob/master/docs/user-guide/troubleshooting.md
+
 kubeadm init --pod-network-cidr=10.244.0.0/16  # for flannel network
+kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=193.175.238.28  # for flannel network
 kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: kubeadm is in beta, please do not use it for production clusters.
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-  kubeadm join --token 244d2f.182ed15513b68db6 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:b56f3a7d114d228d89138fda3198f03f85df49fdfe88cfe22fee0d2c36d62361
+  kubeadm join --token 207e69.96b228851f17371b 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:91caa27f53bd43544ae44bcbb50196a44b08098e5ce03029f5c4ef367b06d389
+  kubeadm join --token f043b0.55d3f2274190200a 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:ed7c846e816397e367c3baf8e8ce280bfb4623ce31a73009fa09ad545203cf7e
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -137,8 +156,8 @@ kubeadm reset
 
 CTRL+D
 rm -rf .kube
+sudo rm -rf /tmp/nfs-provisioner
 ```
-
 
 # Kubernetes dashboard
 
@@ -149,7 +168,7 @@ Installation links:
 ### How to have Heapster running
 ```bash
 git clone https://github.com/kubernetes/heapster.git
-cd heapster/deploy/kube-config/influxdb
+cd ~/heapster/deploy/kube-config/influxdb
 kubectl create -f ./
 # kubectl create -f deploy/kube-config/influxdb/
 kubectl create -f ../rbac/heapster-rbac.yaml
@@ -161,6 +180,7 @@ kubectl create -f ../rbac/heapster-rbac.yaml
 - https://github.com/kubernetes/dashboard/issues/1800
 
 # NOTE this also fixes static files in sockshop app
+cd ~/k8s
 `vim kube-dashboard-rbac-heapster.yml`:
 ```yaml
 kind: ClusterRoleBinding
@@ -184,7 +204,8 @@ subjects:
 https://github.com/kubernetes/dashboard/wiki/Accessing-dashboard
 
 ```bash
-kubectl proxy --address='172.31.28.111' --accept-hosts='^.*?$'
+kubectl proxy --address='172.31.28.111' --accept-hosts='^.*?$' --port=8008
+kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008 
 kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
 but then anybody can access to dashboard! (FIXME)
@@ -201,9 +222,10 @@ Install in all nodes: `sudo apt install nfs-common`
 
 On master node:
 ```bash
+cd ~
 git clone https://github.com/kubernetes-incubator/external-storage.git
 
-cd external-storage/nfs
+cd ~/external-storage/nfs
 
 sudo mkdir -p /tmp/nfs-provisioner
 sudo chcon -Rt svirt_sandbox_file_t /tmp/nfs-provisioner
@@ -353,6 +375,8 @@ kubectl create -f claim.yaml
 
 # Jupyterhub installation with Helm
 
+cd ~/jhub
+
 ## Fix permissions error
 
 `Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:jhub:default" cannot list nodes at the cluster scope`
@@ -379,6 +403,17 @@ roleRef:
 ## Installation
 
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
+
+`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns -f config.yaml --timeout=36000 --debug`
+
+NOTE: edit jupyterhub proxy-public service yaml in dashboard:
+    "type": "LoadBalancer" --> "type": "NodePort"
+    "nodePort": xxxxx --> "nodePort": 30443
+
+```bash
+cd /etc/nginx/conf.d
+sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
+```
 
 
 kubectl --namespace=jhub-ns describe pvc

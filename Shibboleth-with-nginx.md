@@ -56,10 +56,10 @@ sudo shibd -t
 
 https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd
 ```
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibauthorizer.service shibauthorizer.service 
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibresponder.socket shibresponder.socket 
-sudo cp /home/lxadmin/ilcm/deployment/shibboleth/systemd/shibresponder.service shibresponder.service 
+sudo cp ~/ilcm/deployment/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
+sudo cp ~/ilcm/deployment/shibboleth/systemd/shibauthorizer.service shibauthorizer.service 
+sudo cp ~/ilcm/deployment/shibboleth/systemd/shibresponder.socket shibresponder.socket 
+sudo cp ~/ilcm/deployment/shibboleth/systemd/shibresponder.service shibresponder.service 
 ```
 
 ```

@@ -217,10 +217,11 @@ roleRef:
 https://github.com/kubernetes/dashboard/wiki/Accessing-Dashboard---1.7.X-and-above#kubectl-proxy
 
 ```bash
-kubectl proxy  # Starting to serve on 127.0.0.1:8001
+ssh -L 8001:localhost:8001  kenan@notebooks.gesis.org
 
-kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008  # but then anybody can access to dashboard!
-kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
+kubectl proxy  # Starting to serve on 127.0.0.1:8001
+# kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008  # but then anybody can access to dashboard!
+# kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
 
 `http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/`

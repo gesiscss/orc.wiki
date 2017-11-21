@@ -66,8 +66,7 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-  kubeadm join --token 207e69.96b228851f17371b 172.31.28.111:6443 --discovery-token-ca-cert-hash sha256:91caa27f53bd43544ae44bcbb50196a44b08098e5ce03029f5c4ef367b06d389
-  kubeadm join --token f043b0.55d3f2274190200a 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:ed7c846e816397e367c3baf8e8ce280bfb4623ce31a73009fa09ad545203cf7e
+  kubeadm join --token c6dd1e.ec634eedc3a213d3 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:4f3a62b9d53e6e16a139a51b91626c66be5fc7e3135b3f1730acd2716597f65e
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -404,7 +403,24 @@ roleRef:
 
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
 
+To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined:
+`helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
+
+```
+cd ~
+git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
+cd ~/zero-to-jupyterhub-k8s
+git checkout c3b2f00fd58dd14b7a82aeae5107eabfd40935ae
+helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config_v0_8_1.yaml -f ~/jhub/config.yaml --timeout=36000 --debug
+helm install --name=jhub --namespace=jhub-ns -f ~/jhub/config_v0_8_1.yaml -f ~/jhub/config.yaml --timeout=36000 --debug ./jupyterhub 
+```
+
 `helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns -f config.yaml --timeout=36000 --debug`
+`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns -f config_shibbo.yaml --timeout=36000 --debug`
+`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns --values=config_v0_4.yaml --timeout=36000 --debug`
+
+cd ~/zero-to-jupyterhub-k8s/jupyterhub
+`helm install . --name=jhub --namespace=jhub-ns -f config.yaml --timeout=36000 --debug`
 
 NOTE: edit jupyterhub proxy-public service yaml in dashboard:
     "type": "LoadBalancer" --> "type": "NodePort"

@@ -411,16 +411,8 @@ cd ~
 git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
 cd ~/zero-to-jupyterhub-k8s
 git checkout c3b2f00fd58dd14b7a82aeae5107eabfd40935ae
-helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config_v0_8_1.yaml -f ~/jhub/config.yaml --timeout=36000 --debug
-helm install --name=jhub --namespace=jhub-ns -f ~/jhub/config_v0_8_1.yaml -f ~/jhub/config.yaml --timeout=36000 --debug ./jupyterhub 
+helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml --timeout=36000 --debug
 ```
-
-`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns -f config.yaml --timeout=36000 --debug`
-`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns -f config_shibbo.yaml --timeout=36000 --debug`
-`helm install jupyterhub/jupyterhub --version=v0.4 --name=jhub --namespace=jhub-ns --values=config_v0_4.yaml --timeout=36000 --debug`
-
-cd ~/zero-to-jupyterhub-k8s/jupyterhub
-`helm install . --name=jhub --namespace=jhub-ns -f config.yaml --timeout=36000 --debug`
 
 NOTE: edit jupyterhub proxy-public service yaml in dashboard:
     "type": "LoadBalancer" --> "type": "NodePort"

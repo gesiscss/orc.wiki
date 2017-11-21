@@ -160,11 +160,20 @@ sudo rm -rf /tmp/nfs-provisioner
 
 # Kubernetes dashboard
 
-Installation links:
-- dashboard: https://github.com/kubernetes/dashboard/wiki/Installation
-- heapster: https://github.com/kubernetes/heapster/blob/master/docs/influxdb.md
+Do **recommended** setup.
+
+### Certificates
+
+https://github.com/kubernetes/dashboard/wiki/Certificate-management#self-signed-certificate
+
+### Installation
+
+https://github.com/kubernetes/dashboard/wiki/Installation#recommended-setup
 
 ### How to have Heapster running
+
+https://github.com/kubernetes/heapster/blob/master/docs/influxdb.md
+
 ```bash
 git clone https://github.com/kubernetes/heapster.git
 cd ~/heapster/deploy/kube-config/influxdb
@@ -178,36 +187,43 @@ kubectl create -f ../rbac/heapster-rbac.yaml
 - https://github.com/kubernetes/dashboard/issues/1803
 - https://github.com/kubernetes/dashboard/issues/1800
 
-# NOTE this also fixes static files in sockshop app
-cd ~/k8s
-`vim kube-dashboard-rbac-heapster.yml`:
+NOTE: this also fixes static files in sockshop app
+
+[IMPORTANT](https://github.com/kubernetes/dashboard/wiki/Access-control#admin-privileges): Make sure that you know what you are doing before proceeding. Granting admin privileges to Dashboard's Service Account might be a security risk.
+
+cd ~/k8s_more
+`vim dashboard-admin.yaml`:
 ```yaml
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
 metadata:
-  name: kubernetes-dashboard-rb
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cluster-admin
+  name: kubernetes-dashboard
+  labels:
+    k8s-app: kubernetes-dashboard
 subjects:
 - kind: ServiceAccount
   name: kubernetes-dashboard
   namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
 ```
 
-`kubectl create -f kube-dashboard-rbac-heapster.yml`
+`kubectl create -f dashboard-admin.yaml`
 
 ### How to access to dashboard
 
-https://github.com/kubernetes/dashboard/wiki/Accessing-dashboard
+https://github.com/kubernetes/dashboard/wiki/Accessing-Dashboard---1.7.X-and-above#kubectl-proxy
 
 ```bash
-kubectl proxy --address='172.31.28.111' --accept-hosts='^.*?$' --port=8008
-kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008 
+kubectl proxy  # Starting to serve on 127.0.0.1:8001
+
+kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008  # but then anybody can access to dashboard!
 kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
-but then anybody can access to dashboard! (FIXME)
+
+`http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/`
 
 # nfs-provisioner
 
@@ -374,13 +390,13 @@ kubectl create -f claim.yaml
 
 # Jupyterhub installation with Helm
 
-cd ~/jhub
+cd ~/k8s_more
 
 ## Fix permissions error
 
 `Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:jhub:default" cannot list nodes at the cluster scope`
 
-`vim jhub-role.yml`
+`vim jhub-rolebinding.yml`
 
 ```yaml
 kind: ClusterRoleBinding
@@ -397,13 +413,14 @@ roleRef:
   name: cluster-admin
 ```
 
-`kubectl create -f jhub-role.yml`
+`kubectl create -f jhub-rolebinding.yml`
 
 ## Installation
 
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
 
 To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined:
+
 `helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
 
 ```

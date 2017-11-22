@@ -22,8 +22,8 @@ cd /etc/shibboleth
 sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
 # TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx)
 
-sudo cp ~/ilcm/deployment/shibboleth/notebooks-test_gesis_org/cert-9294370318773125547423868721.pem sp-cert.pem
-sudo cp ~/ilcm/deployment/shibboleth/notebooks-test_gesis_org/key.pem  sp-key.pem
+sudo cp ~/ilcm/shibboleth/notebooks-test_gesis_org/cert-9294370318773125547423868721.pem sp-cert.pem
+sudo cp ~/ilcm/shibboleth/notebooks-test_gesis_org/key.pem  sp-key.pem
 # sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
 # sudo ln -s key.pem sp-key.pem
 
@@ -31,12 +31,12 @@ sudo cp ~/ilcm/deployment/shibboleth/notebooks-test_gesis_org/key.pem  sp-key.pe
 cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
-# https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/shibboleth2.xml
-sudo cp ~/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
-# sudo ln -s ~/ilcm/deployment/shibboleth/shibboleth2_test.xml shibboleth2.xml
-# https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/attribute-map.xml
-sudo cp ~/ilcm/deployment/shibboleth/attribute-map_test.xml  attribute-map.xml
-# sudo ln -s ~/ilcm/deployment/shibboleth/attribute-map_test.xml attribute-map.xml
+# https://github.com/gesiscss/ilcm/blob/dev/shibboleth/conf/shibboleth2.xml
+sudo cp ~/ilcm/shibboleth/conf/shibboleth2_test.xml shibboleth2.xml
+# sudo ln -s ~/ilcm/shibboleth/conf/shibboleth2_test.xml shibboleth2.xml
+# https://github.com/gesiscss/ilcm/blob/dev/shibboleth/conf/attribute-map.xml
+sudo cp ~/ilcm/shibboleth/conf/attribute-map_test.xml  attribute-map.xml
+# sudo ln -s ~/ilcm/shibboleth/conf/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
 
@@ -54,12 +54,12 @@ sudo shibd -t
 
 `cd /etc/systemd/system`
 
-https://github.com/gesiscss/ilcm/blob/dev/deployment/shibboleth/systemd
+https://github.com/gesiscss/ilcm/blob/dev/shibboleth/systemd
 ```
-sudo cp ~/ilcm/deployment/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
-sudo cp ~/ilcm/deployment/shibboleth/systemd/shibauthorizer.service shibauthorizer.service 
-sudo cp ~/ilcm/deployment/shibboleth/systemd/shibresponder.socket shibresponder.socket 
-sudo cp ~/ilcm/deployment/shibboleth/systemd/shibresponder.service shibresponder.service 
+sudo cp ~/ilcm/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
+sudo cp ~/ilcm/shibboleth/systemd/shibauthorizer.service shibauthorizer.service 
+sudo cp ~/ilcm/shibboleth/systemd/shibresponder.socket shibresponder.socket 
+sudo cp ~/ilcm/shibboleth/systemd/shibresponder.service shibresponder.service 
 ```
 
 ```
@@ -165,8 +165,8 @@ ngx_http_shibboleth_module.so
 
 ```
 cd /etc/nginx
-sudo ln -s ~/ilcm/deployment/nginx/includes/shib_clear_headers shib_clear_headers
-sudo ln -s ~/ilcm/deployment/nginx/includes/shib_fastcgi_params shib_fastcgi_params
+sudo ln -s ~/ilcm/nginx/includes/shib_clear_headers shib_clear_headers
+sudo ln -s ~/ilcm/nginx/includes/shib_fastcgi_params shib_fastcgi_params
 
 # `sudo vim /etc/nginx/shib_fastcgi_params`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_fastcgi_params
 # `sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
@@ -188,8 +188,8 @@ load_module modules/ngx_http_headers_more_filter_module.so;
 Once conf file is ready:
 ```
 cd /etc/nginx/conf.d
-sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test.conf jhub_test.conf
-# sudo cp ~/ilcm/deployment/nginx/jhub_nginx_test_docker.conf jhub_nginx_test_docker.conf 
+sudo ln -s ~/ilcm/nginx/jhub_nginx_test.conf jhub_test.conf
+# sudo cp ~/ilcm/nginx/jhub_nginx_test_docker.conf jhub_nginx_test_docker.conf 
 sudo nginx -t
 # if there is error saying that port 80 is already in use
 # check what is using that port and kill the process
@@ -197,9 +197,9 @@ sudo nginx -t
 sudo systemctl restart nginx
 ```
 
-[Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx.conf)
+[Dev nginx conf](https://github.com/gesiscss/ilcm/blob/dev/nginx/jhub_nginx.conf)
 
-[Dev nginx test conf](https://github.com/gesiscss/ilcm/blob/dev/deployment/nginx/jhub_nginx_test.conf)
+[Dev nginx test conf](https://github.com/gesiscss/ilcm/blob/dev/nginx/jhub_nginx_test.conf)
 
 # Restart and test both
 ```

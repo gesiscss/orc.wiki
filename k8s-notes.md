@@ -170,6 +170,8 @@ Do **recommended** setup.
 
 ### Certificates
 
+NOTE: Create certificates in `~/k8s_more`
+
 https://github.com/kubernetes/dashboard/wiki/Certificate-management#self-signed-certificate
 
 ### Installation

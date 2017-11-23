@@ -197,8 +197,7 @@ NOTE: this also fixes static files in sockshop app
 
 [IMPORTANT](https://github.com/kubernetes/dashboard/wiki/Access-control#admin-privileges): Make sure that you know what you are doing before proceeding. Granting admin privileges to Dashboard's Service Account might be a security risk.
 
-cd ~/k8s_more
-`vim dashboard-admin.yaml`:
+`vim ~/k8s_more/dashboard-admin.yaml`:
 ```yaml
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -397,13 +396,11 @@ kubectl create -f claim.yaml
 
 # Jupyterhub installation with Helm
 
-cd ~/k8s_more
-
 ## Fix permissions error
 
 `Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:jhub:default" cannot list nodes at the cluster scope`
 
-`vim jhub-rolebinding.yml`
+`vim ~/k8s_more/jhub-rolebinding.yml`
 
 ```yaml
 kind: ClusterRoleBinding

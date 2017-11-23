@@ -59,14 +59,16 @@ sudo ls -alh /var/lib/docker/containers
 Error while initializing connection to Kubernetes apiserver. This most likely means that the cluster is misconfigured (e.g., it has invalid apiserver certificates or service accounts configuration) or the --apiserver-host param points to a server that does not exist. Reason: Get https://10.96.0.1:443/version: dial tcp 10.96.0.1:443: i/o timeout
 Refer to the troubleshooting guide for more information: https://github.com/kubernetes/dashboard/blob/master/docs/user-guide/troubleshooting.md
 
-kubeadm init --pod-network-cidr=10.244.0.0/16  # for flannel network
-kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=193.175.238.28  # for flannel network
+kubeadm init --pod-network-cidr=10.244.0.0/16 --ttl=0  # for flannel network. token never expires
+kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=193.175.238.28 --ttl=0  # for flannel network. token never expires
 kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: kubeadm is in beta, please do not use it for production clusters.
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
   kubeadm join --token c6dd1e.ec634eedc3a213d3 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:4f3a62b9d53e6e16a139a51b91626c66be5fc7e3135b3f1730acd2716597f65e
+
+echo '20e9a1.68a9640e49d07b8b' >> ~/k8s_more/token.txt
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -430,6 +432,9 @@ git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
 cd ~/zero-to-jupyterhub-k8s
 git checkout c3b2f00fd58dd14b7a82aeae5107eabfd40935ae
 helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml --timeout=36000 --debug
+
+# to upgrade
+helm upgrade -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml jhub ./jupyterhub --debug
 ```
 
 NOTE: edit jupyterhub proxy-public service yaml in dashboard:

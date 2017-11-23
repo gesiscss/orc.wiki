@@ -74,6 +74,12 @@ kubectl get pods --namespace=kube-system
 kubectl get nodes
 ```
 
+### Manage tokens
+
+https://kubernetes.io/docs/reference/generated/kubeadm/#manage-tokens
+
+Create a token never expires: `kubeadm token create --ttl=0`
+
 ### Important while installing flannel
 Run both of this:
 ```bash
@@ -101,45 +107,43 @@ kubectl get services --namespace=kube-system monitoring-grafana monitoring-influ
 
 ### Example app
 
-Start a new deployment with 1 pod
+#### Sock shop
+https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/#optional-installing-a-sample-application
+
+#### guid
+
+https://blog.alexellis.io/kubernetes-in-10-minutes/
+
 ```bash
+# Start a new deployment with 1 pod
 kubectl run guids --image=alexellis2/guid-service:latest --port 9000
 kubectl get deployments
 kubectl get pods
 kubectl logs <podname>
-```
-get pod id
-```bash
+
+# get pod id
 kubectl describe pod <podname> | grep IP:
 curl <pod_ip>:9000/guid
-```
-expose deployment to service
-```bash
+
+# expose deployment to service
 kubectl expose deployment/guids
 
 kubectl expose deployment/guids --type=NodePort  # --> http://18.195.78.165:32330/guid
 kubectl expose deployment/guids --type=NodePort  --target-port=9000
-kubectl expose deployment/guids --type=NodePort  --target-port=9000 --node-port=30030  # nodePort doesnt work
-# TODO kubectl expose deployment/guids --type=NodePort --help for more info - for nginx!
-```
-get service IP and port
-```bash
+
+# get service IP and port
 kubectl get services
-```
-now you can curl by using service ip
-```bash
+
+# now you can curl by using service ip
 curl <service_ip>:9000/guid
-```
-scale up
-```bash
+
+# scale up
 kubectl scale deployment/guids --replicas=3
-```
-now there are 3 pods and all has different ip
-```bash
+
+# now there are 3 pods and all has different ip
 kubectl get pods
-```
-you can curl with service id and diff pods will run
-```bash
+
+# you can curl with service id and diff pods will run
 curl <service_ip>:9000/guid
 ```
 

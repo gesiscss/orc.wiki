@@ -19,10 +19,6 @@ swapoff
 
 Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-firewall-is-off
 
-## TODO
-
-Managing tokens and automating kubeadm: https://kubernetes.io/docs/admin/kubeadm/#manage-tokens
-
 ### After installing docker, kubectl, kubeadm, kubelet
 
 ```bash
@@ -85,6 +81,8 @@ kubectl get nodes
 https://kubernetes.io/docs/reference/generated/kubeadm/#manage-tokens
 
 Create a token never expires: `kubeadm token create --ttl=0`
+
+Automating kubeadm: https://kubernetes.io/docs/reference/generated/kubeadm/#automating-kubeadm
 
 ### Important while installing flannel
 Run both of this:

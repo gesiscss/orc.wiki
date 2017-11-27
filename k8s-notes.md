@@ -61,16 +61,16 @@ journalctl -u kubelet
 Error while initializing connection to Kubernetes apiserver. This most likely means that the cluster is misconfigured (e.g., it has invalid apiserver certificates or service accounts configuration) or the --apiserver-host param points to a server that does not exist. Reason: Get https://10.96.0.1:443/version: dial tcp 10.96.0.1:443: i/o timeout
 Refer to the troubleshooting guide for more information: https://github.com/kubernetes/dashboard/blob/master/docs/user-guide/troubleshooting.md
 
-kubeadm init --pod-network-cidr=10.244.0.0/16 --ttl=0  # for flannel network. token never expires
-kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=193.175.238.28 --ttl=0  # for flannel network. token never expires
+kubeadm init --pod-network-cidr=10.244.0.0/16 --token-ttl=0  # for flannel network. token never expires
+kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=193.175.238.28 --token-ttl=0  # for flannel network. token never expires
 kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
 [kubeadm] WARNING: kubeadm is in beta, please do not use it for production clusters.
 [kubeadm] WARNING: starting in 1.8, tokens expire after 24 hours by default (if you require a non-expiring token use --token-ttl 0)
 
 # this command is used when a worker node is joining master
-  kubeadm join --token c6dd1e.ec634eedc3a213d3 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:4f3a62b9d53e6e16a139a51b91626c66be5fc7e3135b3f1730acd2716597f65e
+  kubeadm join --token 4fa465.fa7d75ca05cf6ecb 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:16ca87ccc569af0919b60aec97cf7f9799f7712aea523ea2dea54f4d19e21b13
 
-echo '20e9a1.68a9640e49d07b8b' >> ~/k8s_more/token.txt
+echo '4fa465.fa7d75ca05cf6ecb' >> ~/k8s_more/token.txt
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes
@@ -81,6 +81,8 @@ kubectl get nodes
 https://kubernetes.io/docs/reference/generated/kubeadm/#manage-tokens
 
 Create a token never expires: `kubeadm token create --ttl=0`
+
+List tokens: `kubeadm token list`
 
 Automating kubeadm: https://kubernetes.io/docs/reference/generated/kubeadm/#automating-kubeadm
 
@@ -107,6 +109,13 @@ kubectl cluster-info
 kubectl get pods --namespace=kube-system
 kubectl logs heapster-5d67855584-bsf6v --namespace=kube-system
 kubectl get services --namespace=kube-system monitoring-grafana monitoring-influxdb
+
+# how to connect to a pod
+kubectl exec -it <pod-name> -- /bin/bash
+kubectl exec -it hub-deployment-d7f9fcf8-lmtw5 --namespace=jhub-ns -- /bin/bash
+
+# force delete a pod
+kubectl delete pods <pod-name> --grace-period=0 --force --namespace=<namespace-name>
 ```
 
 ### Example app
@@ -164,7 +173,7 @@ sudo su
 kubeadm reset
 
 CTRL+D
-rm -rf .kube
+rm -rf ~/.kube
 sudo rm -rf /tmp/nfs-provisioner
 ```
 
@@ -181,6 +190,11 @@ https://github.com/kubernetes/dashboard/wiki/Certificate-management#self-signed-
 ### Installation
 
 https://github.com/kubernetes/dashboard/wiki/Installation#recommended-setup
+
+```bash
+kubectl create secret generic kubernetes-dashboard-certs --from-file=$HOME/k8s_more -n kube-system
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/master/src/deploy/recommended/kubernetes-dashboard.yaml
+```
 
 ### How to have Heapster running
 
@@ -221,7 +235,7 @@ roleRef:
   name: cluster-admin
 ```
 
-`kubectl create -f dashboard-admin.yaml`
+`kubectl create -f ~/k8s_more/dashboard-admin.yaml`
 
 ### How to access to dashboard
 
@@ -245,9 +259,12 @@ kubectl proxy  # Starting to serve on 127.0.0.1:8001
 
 - https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/authorization.md: Remember: later, you will have to ensure the pod template of the deployment/statefulset/daemonset specifies the service account you created.
 
-Install in all nodes: `sudo apt install nfs-common`
+### On all nodes:
+```bash
+sudo apt install nfs-common
+```
 
-On master node:
+### On master node:
 ```bash
 cd ~
 git clone https://github.com/kubernetes-incubator/external-storage.git
@@ -255,142 +272,103 @@ git clone https://github.com/kubernetes-incubator/external-storage.git
 cd ~/external-storage/nfs
 
 sudo mkdir -p /tmp/nfs-provisioner
-sudo chcon -Rt svirt_sandbox_file_t /tmp/nfs-provisioner
+# If SELinux is enforcing on the node, you may need to make the container privileged or change the security context of the directory on the node: sudo chcon -Rt svirt_sandbox_file_t /srv.
+#sudo chcon -Rt svirt_sandbox_file_t /tmp/nfs-provisioner
 
-# deploy/kubernetes/auth/serviceaccount.yaml
-    apiVersion: v1
-    kind: ServiceAccount
-    metadata:
-      name: nfs-provisioner
+# authorization
 kubectl create -f deploy/kubernetes/auth/serviceaccount.yaml
 
-# deploy/kubernetes/auth/clusterrole.yaml
-    kind: ClusterRole
-    apiVersion: rbac.authorization.k8s.io/v1
-    metadata:
-      name: nfs-provisioner-runner
-    rules:
-      - apiGroups: [""]
-        resources: ["persistentvolumes"]
-        verbs: ["get", "list", "watch", "create", "delete"]
-      - apiGroups: [""]
-        resources: ["persistentvolumeclaims"]
-        verbs: ["get", "list", "watch", "update"]
-      - apiGroups: ["storage.k8s.io"]
-        resources: ["storageclasses"]
-        verbs: ["get", "list", "watch"]
-      - apiGroups: [""]
-        resources: ["events"]
-        verbs: ["list", "watch", "create", "update", "patch"]
-      - apiGroups: [""]
-        resources: ["services", "endpoints"]
-        verbs: ["get"]
-      - apiGroups: ["extensions"]
-        resources: ["podsecuritypolicies"]
-        resourceNames: ["nfs-provisioner"]
-        verbs: ["use"]
+sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrole.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrole.yaml
 
-# deploy/kubernetes/auth/clusterrolebinding.yaml
-    kind: ClusterRoleBinding
-    apiVersion: rbac.authorization.k8s.io/v1
-    metadata:
-      name: run-nfs-provisioner
-    subjects:
-      - kind: ServiceAccount
-        name: nfs-provisioner
-        namespace: default
-    roleRef:
-      kind: ClusterRole
-      name: nfs-provisioner-runner
-      apiGroup: rbac.authorization.k8s.io
+sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrolebinding.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrolebinding.yaml
 
-# docs/demo/deployment.yaml
-    kind: Service
-    apiVersion: v1
+# deploy nfs provisioner
+echo 'kind: Service
+apiVersion: v1
+metadata:
+  name: nfs-provisioner
+  labels:
+    app: nfs-provisioner
+spec:
+  ports:
+    - name: nfs
+      port: 2049
+    - name: mountd
+      port: 20048
+    - name: rpcbind
+      port: 111
+    - name: rpcbind-udp
+      port: 111
+      protocol: UDP
+  selector:
+    app: nfs-provisioner
+---
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: nfs-provisioner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  template:
     metadata:
-      name: nfs-provisioner
       labels:
         app: nfs-provisioner
     spec:
-      ports:
-        - name: nfs
-          port: 2049
-        - name: mountd
-          port: 20048
-        - name: rpcbind
-          port: 111
-        - name: rpcbind-udp
-          port: 111
-          protocol: UDP
-      selector:
-        app: nfs-provisioner
-    ---
-    kind: Deployment
-    apiVersion: extensions/v1beta1
-    metadata:
-      name: nfs-provisioner
-    spec:
-      replicas: 1
-      strategy:
-        type: Recreate
-      template:
-        metadata:
-          labels:
-            app: nfs-provisioner
-        spec:
-          serviceAccount: nfs-provisioner
-          containers:
-            - name: nfs-provisioner
-              image: quay.io/kubernetes_incubator/nfs-provisioner:v1.0.8
-              ports:
-                - name: nfs
-                  containerPort: 2049
-                - name: mountd
-                  containerPort: 20048
-                - name: rpcbind
-                  containerPort: 111
-                - name: rpcbind-udp
-                  containerPort: 111
-                  protocol: UDP
-              securityContext:
-                capabilities:
-                  add:
-                    - DAC_READ_SEARCH
-                    - SYS_RESOURCE
-              args:
-                - "-provisioner=example.com/nfs"
-                - "-grace-period=10"
-              env:
-                - name: POD_IP
-                  valueFrom:
-                    fieldRef:
-                      fieldPath: status.podIP
-                - name: SERVICE_NAME
-                  value: nfs-provisioner
-                - name: POD_NAMESPACE
-                  valueFrom:
-                    fieldRef:
-                      fieldPath: metadata.namespace
-              imagePullPolicy: "IfNotPresent"
-              volumeMounts:
-                - name: export-volume
-                  mountPath: /export
-          volumes:
-            - name: export-volume
-              hostPath:
-                path: /tmp/nfs-provisioner
+      serviceAccount: nfs-provisioner
+      containers:
+        - name: nfs-provisioner
+          image: quay.io/kubernetes_incubator/nfs-provisioner:v1.0.8
+          ports:
+            - name: nfs
+              containerPort: 2049
+            - name: mountd
+              containerPort: 20048
+            - name: rpcbind
+              containerPort: 111
+            - name: rpcbind-udp
+              containerPort: 111
+              protocol: UDP
+          securityContext:
+            capabilities:
+              add:
+                - DAC_READ_SEARCH
+                - SYS_RESOURCE
+          args:
+            - "-provisioner=ilcm.external/nfs"
+            - "-grace-period=10"
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: SERVICE_NAME
+              value: nfs-provisioner
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          imagePullPolicy: "IfNotPresent"
+          volumeMounts:
+            - name: notebooks-volume
+              mountPath: /notebooks
+      volumes:
+        - name: notebooks-volume
+          hostPath:
+            path: /tmp/nfs-provisioner' > docs/demo/deployment.yaml
 kubectl create -f docs/demo/deployment.yaml
 
-# docs/demo/class.yaml
-    kind: StorageClass
-    apiVersion: storage.k8s.io/v1
-    metadata:
-      annotations:
-         storageclass.beta.kubernetes.io/is-default-class: "true"
-      name: example-nfs
-    provisioner: example.com/nfs
+echo 'kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  annotations:
+     storageclass.beta.kubernetes.io/is-default-class: "true"
+  name: nfs-sc
+provisioner: ilcm.external/nfs
+reclaimPolicy: Delete' > docs/demo/class.yaml
 kubectl create -f docs/demo/class.yaml
 ```
 
@@ -423,7 +401,7 @@ roleRef:
   name: cluster-admin
 ```
 
-`kubectl create -f jhub-rolebinding.yml`
+`kubectl create -f ~/k8s_more/jhub-rolebinding.yml`
 
 ## Installation
 
@@ -446,9 +424,7 @@ helm upgrade -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml jhub .
 kubectl --namespace=jhub-ns describe pvc
 ```
 
-NOTE: edit jupyterhub proxy-public service yaml in dashboard:
-    "type": "LoadBalancer" --> "type": "NodePort"
-    "nodePort": xxxxx --> "nodePort": 30443
+NOTE: edit jupyterhub proxy-public service yaml in dashboard: http "nodePort": xxxxx --> http "nodePort": 30443
 
 ```bash
 cd /etc/nginx/conf.d

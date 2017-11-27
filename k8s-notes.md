@@ -54,6 +54,12 @@ ls -alh /etc/kubernetes/pki  # certs
 sudo ls -alh /var/lib/docker/containers
 ```
 
+### Kubelet Logs
+
+```
+journalctl -u kubelet
+```
+
 ### Notes on initilazing kubernetes
 ```bash
 Error while initializing connection to Kubernetes apiserver. This most likely means that the cluster is misconfigured (e.g., it has invalid apiserver certificates or service accounts configuration) or the --apiserver-host param points to a server that does not exist. Reason: Get https://10.96.0.1:443/version: dial tcp 10.96.0.1:443: i/o timeout
@@ -438,6 +444,8 @@ helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/ilcm/helm/config_
 
 # to upgrade
 helm upgrade -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml jhub ./jupyterhub --debug
+
+kubectl --namespace=jhub-ns describe pvc
 ```
 
 NOTE: edit jupyterhub proxy-public service yaml in dashboard:
@@ -449,10 +457,9 @@ cd /etc/nginx/conf.d
 sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
 ```
 
-
-kubectl --namespace=jhub-ns describe pvc
-
-
+- Extending jupyterhub setup: https://zero-to-jupyterhub.readthedocs.io/en/latest/extending-jupyterhub.html
+- Configuration reference: https://zero-to-jupyterhub.readthedocs.io/en/latest/reference.html
+- Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
 
 # Minikube
 

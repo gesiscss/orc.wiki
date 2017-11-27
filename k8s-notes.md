@@ -268,7 +268,6 @@ sudo apt install nfs-common
 ```bash
 cd ~
 git clone https://github.com/kubernetes-incubator/external-storage.git
-
 cd ~/external-storage/nfs
 
 sudo mkdir -p /tmp/nfs-provisioner
@@ -277,10 +276,8 @@ sudo mkdir -p /tmp/nfs-provisioner
 
 # authorization
 kubectl create -f deploy/kubernetes/auth/serviceaccount.yaml
-
 sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrole.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrole.yaml
-
 sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrolebinding.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrolebinding.yaml
 
@@ -361,6 +358,7 @@ spec:
             path: /tmp/nfs-provisioner' > docs/demo/deployment.yaml
 kubectl create -f docs/demo/deployment.yaml
 
+# Create a default storage class to use NFS for PVC
 echo 'kind: StorageClass
 apiVersion: storage.k8s.io/v1
 metadata:

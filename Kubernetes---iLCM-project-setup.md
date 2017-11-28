@@ -1,6 +1,7 @@
 Table of Contents
 =================
 
+* [Table of Contents](#table-of-contents)
 * [Kubernetes](#kubernetes)
      * [Before you begin](#before-you-begin)
      * [After installing docker, kubectl, kubeadm, kubelet](#after-installing-docker-kubectl-kubeadm-kubelet)
@@ -25,6 +26,8 @@ Table of Contents
 * [Jupyterhub installation with Helm](#jupyterhub-installation-with-helm)
   * [Fix permissions error](#fix-permissions-error)
   * [Installation](#installation-1)
+  * [External Database - Postgresql](#external-database---postgresql)
+
       
 # Kubernetes
 
@@ -151,6 +154,8 @@ kubectl get services --namespace=kube-system monitoring-grafana monitoring-influ
 # how to connect to a pod
 kubectl exec -it <pod-name> -- /bin/bash
 kubectl exec -it hub-deployment-d7f9fcf8-lmtw5 --namespace=jhub-ns -- /bin/bash
+# copy file/dir from a pod
+kubectl cp jhub-ns/hub-deployment-69b7b48ddc-zb92l:/usr/local/share/jupyter/hub/templates/ ../k8s_more/
 
 # force delete a pod
 kubectl delete pods <pod-name> --grace-period=0 --force --namespace=<namespace-name>
@@ -478,3 +483,31 @@ sudo systemctl restart nginx
 - Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
 
 To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined: `helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
+
+## External Database - Postgresql
+
+```bash
+su postgres
+createuser jhub -P
+createdb -O jhub -E UTF8 -T template0 jhub_db
+```
+
+Update config.yaml to use this external postgresql db and helm upgrade namespace.
+```yaml
+hub:
+  db:
+    type: postgres
+    url: postgres+psycopg2://jhub:password@host_ip:5432/jhub_db
+```
+
+
+Update users table:
+```sql
+# ALTER TABLE users ADD COLUMN persistent_id VARCHAR(2084) NOT NULL UNIQUE;
+ALTER TABLE users ADD COLUMN persistent_id VARCHAR(2084) NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN eppn TEXT NOT NULL DEFAULT '';
+
+delete from users where id=4;
+update users set admin=true where id=5;
+```

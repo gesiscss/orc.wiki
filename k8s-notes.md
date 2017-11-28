@@ -7,6 +7,8 @@ This blog is also very useful:
 - https://blog.alexellis.io/kubernetes-in-10-minutes/
 - https://www.youtube.com/watch?v=6xJwQgDnMFE
 
+### Before you begin
+
 Stop nginx if running: `sudo systemctl stop nginx`
 
 List actively used ports: `netstat -ntlp | grep LISTEN`

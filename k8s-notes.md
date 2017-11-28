@@ -18,6 +18,13 @@ swapoff
 ```
 
 Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-firewall-is-off
+```bash
+sudo ufw status
+# Status: inactive
+
+sudo ufw disable
+sudo ufw enable
+```
 
 ### After installing docker, kubectl, kubeadm, kubelet
 

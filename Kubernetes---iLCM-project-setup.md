@@ -268,9 +268,7 @@ To reach dashboard: `http://localhost:8001/api/v1/namespaces/kube-system/service
 
 - https://github.com/kubernetes-incubator/external-storage/tree/master/nfs
 
-- https://github.com/kubernetes-incubator/external-storage/tree/master/nfs/docs/demo
-
-- https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/authorization.md
+- https://github.com/kubernetes-incubator/external-storage/tree/master/nfs#running
 
 ### On all nodes:
 ```bash
@@ -393,7 +391,7 @@ kubectl create -f docs/demo/class.yaml
 For testing:
 ```bash
 kubectl create -f claim.yaml
-# Follow the documentation: https://github.com/kubernetes-incubator/external-storage/tree/master/nfs/docs/demo
+# Follow the documentation: https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/usage.md
 ```
 
 # Jupyterhub installation with Helm

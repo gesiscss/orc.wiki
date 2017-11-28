@@ -68,7 +68,7 @@ systemctl start kubelet
 systemctl start docker
 
 sysctl net.bridge.bridge-nf-call-iptables=1
-iptables -P FORWARD ACCEPT
+iptables -P FORWARD ACCEPT  # needed for docker version 1.13
 ```
 
 ```bash

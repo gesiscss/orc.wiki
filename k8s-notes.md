@@ -116,6 +116,9 @@ kubectl exec -it hub-deployment-d7f9fcf8-lmtw5 --namespace=jhub-ns -- /bin/bash
 
 # force delete a pod
 kubectl delete pods <pod-name> --grace-period=0 --force --namespace=<namespace-name>
+
+# on master and slave nodes
+sudo docker image/container ls
 ```
 
 ### Example app
@@ -257,7 +260,7 @@ kubectl proxy  # Starting to serve on 127.0.0.1:8001
 
 - https://github.com/kubernetes-incubator/external-storage/tree/master/nfs/docs/demo
 
-- https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/authorization.md: Remember: later, you will have to ensure the pod template of the deployment/statefulset/daemonset specifies the service account you created.
+- https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/authorization.md
 
 ### On all nodes:
 ```bash
@@ -275,13 +278,17 @@ sudo mkdir -p /tmp/nfs-provisioner
 #sudo chcon -Rt svirt_sandbox_file_t /tmp/nfs-provisioner
 
 # authorization
+# later, you will have to ensure the pod template of the deployment/statefulset/daemonset specifies the service account you created.
 kubectl create -f deploy/kubernetes/auth/serviceaccount.yaml
+# you need to create a ClusterRole that lists the permissions plus a ClusterRoleBinding that grants the permissions to the service account the nfs-provisioner pod will be assigned.
 sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrole.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrole.yaml
+# binds the "nfs-provisioner" service account in namespace default to your ClusterRole. Edit the service account name and namespace accordingly if you are not in the namespace default or named the service account something other than "nfs-provisioner".
 sed -i 's/v1alpha1/v1/g' deploy/kubernetes/auth/clusterrolebinding.yaml
 kubectl create -f deploy/kubernetes/auth/clusterrolebinding.yaml
 
 # deploy nfs provisioner
+# we create a Deployment and back it with some persistent storage like a hostPath volume.
 echo 'kind: Service
 apiVersion: v1
 metadata:
@@ -357,8 +364,11 @@ spec:
           hostPath:
             path: /tmp/nfs-provisioner' > docs/demo/deployment.yaml
 kubectl create -f docs/demo/deployment.yaml
+# after creating deployment, you can check nfs provisioner image on slave node:
+sudo docker image ls | grep quay
+sudo docker container ls | grep quay
 
-# Create a default storage class to use NFS for PVC
+# Create a default storage class to use NFS for each PVC
 echo 'kind: StorageClass
 apiVersion: storage.k8s.io/v1
 metadata:
@@ -373,7 +383,7 @@ kubectl create -f docs/demo/class.yaml
 For testing:
 ```bash
 kubectl create -f claim.yaml
-# Follow the documentation
+# Follow the documentation: https://github.com/kubernetes-incubator/external-storage/tree/master/nfs/docs/demo
 ```
 
 # Jupyterhub installation with Helm
@@ -405,10 +415,6 @@ roleRef:
 
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
 
-To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined:
-
-`helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
-
 ```
 cd ~
 git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
@@ -424,14 +430,20 @@ kubectl --namespace=jhub-ns describe pvc
 
 NOTE: edit jupyterhub proxy-public service yaml in dashboard: http "nodePort": xxxxx --> http "nodePort": 30443
 
+Configure nginx
 ```bash
 cd /etc/nginx/conf.d
 sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
+sudo systemctl restart nginx
 ```
 
 - Extending jupyterhub setup: https://zero-to-jupyterhub.readthedocs.io/en/latest/extending-jupyterhub.html
 - Configuration reference: https://zero-to-jupyterhub.readthedocs.io/en/latest/reference.html
 - Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
+
+To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined:
+
+`helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
 
 # Minikube
 

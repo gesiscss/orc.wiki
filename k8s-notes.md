@@ -191,8 +191,6 @@ sudo rm -rf /tmp/nfs-provisioner
 
 # Kubernetes dashboard
 
-Do **recommended** setup.
-
 ### Certificates
 
 NOTE: Create certificates in `~/k8s_more`
@@ -201,7 +199,7 @@ https://github.com/kubernetes/dashboard/wiki/Certificate-management#self-signed-
 
 ### Installation
 
-https://github.com/kubernetes/dashboard/wiki/Installation#recommended-setup
+Do **recommended** setup: https://github.com/kubernetes/dashboard/wiki/Installation#recommended-setup
 
 ```bash
 kubectl create secret generic kubernetes-dashboard-certs --from-file=$HOME/k8s_more -n kube-system
@@ -254,8 +252,10 @@ roleRef:
 https://github.com/kubernetes/dashboard/wiki/Accessing-Dashboard---1.7.X-and-above#kubectl-proxy
 
 ```bash
-ssh -L 8001:localhost:8001  kenan@notebooks.gesis.org
+# ssh by binding local port 8001 to server port 8001
+ssh -L 8001:localhost:8001  <user>@notebooks.gesis.org
 
+# create a proxy server between your machine and Kubernetes API server.
 kubectl proxy  # Starting to serve on 127.0.0.1:8001
 # kubectl proxy --address='193.175.238.28' --accept-hosts='^.*?$' --port=8008  # but then anybody can access to dashboard!
 # kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'

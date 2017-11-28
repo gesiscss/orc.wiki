@@ -53,14 +53,6 @@ Example conf:
 
 http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
 
-[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/6e53966e345dedd3ab752e47dfbf7ae57012e041/deployment/nginx/jhub_nginx.conf)
-
-Once conf file is ready:
-```
-cd /etc/nginx/sites-available
-sudo ln -s /home/.../ilcm/deployment/nginx/jhub_nginx.conf jhub
-cd /etc/nginx/sites-enabled
-sudo ln -s ../sites-available/jhub jhub
-```
+[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/master/nginx/jhub_nginx.conf)
 
 [nginx conf for Shibboleth FastCGI](Shibboleth-with-nginx#configuration)

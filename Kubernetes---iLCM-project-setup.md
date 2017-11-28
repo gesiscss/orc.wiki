@@ -44,7 +44,7 @@ List actively used ports: `netstat -ntlp | grep LISTEN`
 Disable swap:
 ```bash
 cat /proc/swaps
-swapoff
+swapoff <filename>
 ```
 
 Close firewall: https://askubuntu.com/questions/724792/how-to-make-sure-that-firewall-is-off

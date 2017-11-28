@@ -451,18 +451,3 @@ sudo systemctl restart nginx
 - Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
 
 To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined: `helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
-
-# Minikube
-
-https://kubernetes.io/docs/getting-started-guides/minikube/
-
-```bash
-minikube start
-minikube stop
-minikube delete
-
-minikube service hello-minikube --url
-minikube service proxy-public --url --namespace=jhub
-
-minikube dashboard
-```

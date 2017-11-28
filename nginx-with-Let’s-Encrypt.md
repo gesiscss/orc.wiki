@@ -21,11 +21,11 @@ Better always first read certbot documentation. It is updated frequently:
 ```
 # this docu is for nginx version >= 1.13.6
 cd /etc/nginx/conf.d
-sudo vim default
+sudo vim default.conf
 # replace server_name localhost; with server_name notebooks.gesis.org;
 sudo certbot --nginx certonly -d notebooks.gesis.org
 # COPY necessray lines! --> ex: /etc/nginx/jhub_test_conf.conf
-sudo vim default
+sudo vim default.conf
 # UNDO replace server_name localhost; with server_name notebooks.gesis.org;
 ```
 

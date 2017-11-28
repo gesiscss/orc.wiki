@@ -261,7 +261,7 @@ kubectl proxy  # Starting to serve on 127.0.0.1:8001
 # kubectl proxy --address='0.0.0.0' --accept-hosts='^.*?$'
 ```
 
-`http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/`
+To reach dashboard: `http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/`
 
 # nfs-provisioner
 
@@ -450,9 +450,7 @@ sudo systemctl restart nginx
 - Configuration reference: https://zero-to-jupyterhub.readthedocs.io/en/latest/reference.html
 - Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
 
-To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined:
-
-`helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
+To check the generated manifests of a release without installing the chart, the '--debug' and '--dry-run' flags can be combined: `helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/jhub/config.yaml --timeout=36000 --debug --dry-run`
 
 # Minikube
 

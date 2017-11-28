@@ -80,6 +80,7 @@ kubeadm init --pod-network-cidr=192.168.0.0/16  # for calico network
   kubeadm join --token 4fa465.fa7d75ca05cf6ecb 193.175.238.28:6443 --discovery-token-ca-cert-hash sha256:16ca87ccc569af0919b60aec97cf7f9799f7712aea523ea2dea54f4d19e21b13
 
 echo '4fa465.fa7d75ca05cf6ecb' >> ~/k8s_more/token.txt
+kubeadm token list >> /home/kenan/k8s_more/token.txt
 
 kubectl get pods --namespace=kube-system
 kubectl get nodes

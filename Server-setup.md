@@ -1,3 +1,5 @@
+# Server setup
+
 ```
 sudo apt-get update && \
 sudo apt-get upgrade -y && \
@@ -10,7 +12,9 @@ sudo apt-get install htop git -y
 ## Show full hostname and git branch name on the Linux prompt in color
 https://git.gesis.org/WikiWho/wikiwho_api/wikis/server#show-full-hostname-and-git-branch-name-on-the-linux-prompt-in-color
 
-## conda installation
+# Conda
+
+## Installation
 ```
 cd ~
 # https://www.anaconda.com/download/#linux
@@ -22,15 +26,35 @@ conda upgrade --all -y
 ```
 ## Create a conda env
 ```
-tmux new -s jhub
-
 conda create --name jh3 -y
 source activate jh3
 pip3 install --upgrade pip
 pip install --upgrade pip
 ```
 
-## jupyterhub installation
+## Configure git
+https://help.github.com/articles/connecting-to-github-with-ssh/
+```
+ls -al ~/.ssh
+ssh-keygen -t rsa -b 4096 -C "xxx.xxx@gesis.org"
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_rsa
+cat ~/.ssh/id_rsa.pub
+# copy it to github or gitlab to deploy keys
+```
+
+# tmux
+```
+tmux new -s jhub
+tmux a -t jhub
+```
+
+# Jupyterhub
+
+## Installation
+
+http://jupyterhub.readthedocs.io/en/latest/installation-guide.html
+
 ```
 sudo apt-get install python3-pip -y
 sudo apt-get install npm nodejs-legacy -y
@@ -46,26 +70,9 @@ conda install -c conda-forge jupyterhub -y  # installs jupyterhub and proxy
 conda install notebook -y  # needed if running the notebook servers locally
 sudo pip3 install jupyterhub
 sudo pip3 install --upgrade notebook
-conda upgrade --all -y
-sudo apt-get update
-sudo apt-get upgrade -y
-sudo apt-get dist-upgrade -y
-sudo apt-get autoremove -y
-sudo apt-get autoclean -y
 ```
 
-## Configure git
-https://help.github.com/articles/connecting-to-github-with-ssh/
-```
-ls -al ~/.ssh
-ssh-keygen -t rsa -b 4096 -C "xxx.xxx@gesis.org"
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_rsa
-cat ~/.ssh/id_rsa.pub
-# copy it to github or gitlab to deploy keys
-```
-
-## How to run jupyter hub
+## How to run
 ```
 # tmux ls
 # tmux a -t jhub
@@ -79,12 +86,3 @@ cd ilcm/jhub
 pip install -U -r ../requirements.txt
 sudo /home/.../anaconda3/envs/jh3/bin/jupyterhub -f ./jupyterhub_config.py
 ```
-
-## Some links
-- http://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AccessingInstancesLinux.html
-- http://docs.aws.amazon.com/mxnet/latest/dg/setup-jupyter-configure-server.html
-- http://docs.aws.amazon.com/mxnet/latest:8443/dg/setup-jupyter-configure-client-linux.html
-- http://docs.aws.amazon.com/mxnet/latest/dg/setup-jupyter-login.html
-
-- https://github.com/jupyterhub/jupyterhub/wiki/Deploying-JupyterHub-on-AWS
-- https://docs.docker.com/cs-engine/1.12/#install-on-ubuntu-1404-lts-or-1604-lts

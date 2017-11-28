@@ -41,9 +41,9 @@ sudo systemctl restart nginx
 ```
 
 Auto renew every monday:
+
+`sudo crontab -e`:
 ```
-sudo crontab -e
-# add
 MAILTO=kenan.erdogan@gesis.org
 # ssl/https certificate renewal - letsencrypt
 30 2 * * 1 /usr/bin/certbot renew

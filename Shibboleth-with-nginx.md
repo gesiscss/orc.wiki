@@ -165,7 +165,7 @@ ngx_http_shibboleth_module.so
 
 ```
 cd /etc/nginx
-sudo wget https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+sudo wget https://raw.githubusercontent.com/nginx-shib/nginx-http-shibboleth/master/includes/shib_clear_headers
 sudo wget https://raw.githubusercontent.com/nginx-shib/nginx-http-shibboleth/master/includes/shib_fastcgi_params
 ```
 

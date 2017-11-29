@@ -165,11 +165,8 @@ ngx_http_shibboleth_module.so
 
 ```
 cd /etc/nginx
-sudo ln -s ~/ilcm/nginx/includes/shib_clear_headers shib_clear_headers
-sudo ln -s ~/ilcm/nginx/includes/shib_fastcgi_params shib_fastcgi_params
-
-# `sudo vim /etc/nginx/shib_fastcgi_params`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_fastcgi_params
-# `sudo vim /etc/nginx/shib_clear_headers`: https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+sudo wget https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/includes/shib_clear_headers
+sudo wget https://raw.githubusercontent.com/nginx-shib/nginx-http-shibboleth/master/includes/shib_fastcgi_params
 ```
 
 ## Let’s Encrypt

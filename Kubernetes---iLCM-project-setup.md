@@ -59,6 +59,12 @@ sudo ufw disable
 sudo ufw enable
 ```
 
+Clone ilcm project:
+```bash
+cd ~
+git clone git@github.com:gesiscss/ilcm.git
+```
+
 ### After installing docker, kubectl, kubeadm, kubelet
 
 ```bash
@@ -261,25 +267,9 @@ NOTE: this also fixes static files in sockshop app
 
 [IMPORTANT](https://github.com/kubernetes/dashboard/wiki/Access-control#admin-privileges): Make sure that you know what you are doing before proceeding. Granting admin privileges to Dashboard's Service Account might be a security risk.
 
-`vim ~/k8s_more/dashboard-admin.yaml`:
-```yaml
-kind: ClusterRoleBinding
-apiVersion: rbac.authorization.k8s.io/v1
-metadata:
-  name: kubernetes-dashboard
-  labels:
-    k8s-app: kubernetes-dashboard
-subjects:
-- kind: ServiceAccount
-  name: kubernetes-dashboard
-  namespace: kube-system
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cluster-admin
-```
+https://github.com/gesiscss/ilcm/blob/master/kubernetes/dashboard-admin.yaml
 
-`kubectl create -f ~/k8s_more/dashboard-admin.yaml`
+`kubectl create -f ~/ilcm/kubernetes/dashboard-admin.yaml`
 
 ### How to access to dashboard
 
@@ -330,95 +320,15 @@ kubectl create -f deploy/kubernetes/auth/clusterrolebinding.yaml
 
 # deploy nfs provisioner
 # we create a Deployment and back it with some persistent storage like a hostPath volume.
-echo 'kind: Service
-apiVersion: v1
-metadata:
-  name: nfs-provisioner
-  labels:
-    app: nfs-provisioner
-spec:
-  ports:
-    - name: nfs
-      port: 2049
-    - name: mountd
-      port: 20048
-    - name: rpcbind
-      port: 111
-    - name: rpcbind-udp
-      port: 111
-      protocol: UDP
-  selector:
-    app: nfs-provisioner
----
-kind: Deployment
-apiVersion: extensions/v1beta1
-metadata:
-  name: nfs-provisioner
-spec:
-  replicas: 1
-  strategy:
-    type: Recreate
-  template:
-    metadata:
-      labels:
-        app: nfs-provisioner
-    spec:
-      serviceAccount: nfs-provisioner
-      containers:
-        - name: nfs-provisioner
-          image: quay.io/kubernetes_incubator/nfs-provisioner:v1.0.8
-          ports:
-            - name: nfs
-              containerPort: 2049
-            - name: mountd
-              containerPort: 20048
-            - name: rpcbind
-              containerPort: 111
-            - name: rpcbind-udp
-              containerPort: 111
-              protocol: UDP
-          securityContext:
-            capabilities:
-              add:
-                - DAC_READ_SEARCH
-                - SYS_RESOURCE
-          args:
-            - "-provisioner=ilcm.external/nfs"
-            - "-grace-period=10"
-          env:
-            - name: POD_IP
-              valueFrom:
-                fieldRef:
-                  fieldPath: status.podIP
-            - name: SERVICE_NAME
-              value: nfs-provisioner
-            - name: POD_NAMESPACE
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.namespace
-          imagePullPolicy: "IfNotPresent"
-          volumeMounts:
-            - name: notebooks-volume
-              mountPath: /notebooks
-      volumes:
-        - name: notebooks-volume
-          hostPath:
-            path: /tmp/nfs-provisioner' > docs/demo/deployment.yaml
-kubectl create -f docs/demo/deployment.yaml
+# https://github.com/gesiscss/ilcm/blob/master/kubernetes/nfs-provisioner/deployment.yaml
+kubectl create -f ~/ilcm/kubernetes/nfs-provisioner/deployment.yaml
 # after creating deployment, you can check nfs provisioner image on slave node:
 sudo docker image ls | grep quay
 sudo docker container ls | grep quay
 
 # Create a default storage class to use NFS for each PVC
-echo 'kind: StorageClass
-apiVersion: storage.k8s.io/v1
-metadata:
-  annotations:
-     storageclass.beta.kubernetes.io/is-default-class: "true"
-  name: nfs-sc
-provisioner: ilcm.external/nfs
-reclaimPolicy: Delete' > docs/demo/class.yaml
-kubectl create -f docs/demo/class.yaml
+# https://github.com/gesiscss/ilcm/blob/master/kubernetes/nfs-provisioner/class.yaml
+kubectl create -f ~/ilcm/kubernetes/nfs-provisioner/class.yaml
 ```
 
 For testing:
@@ -433,24 +343,9 @@ kubectl create -f claim.yaml
 
 `Error from server (Forbidden): nodes is forbidden: User "system:serviceaccount:jhub:default" cannot list nodes at the cluster scope`
 
-`vim ~/k8s_more/jhub-rolebinding.yml`
+https://github.com/gesiscss/ilcm/blob/master/kubernetes/jhub-rolebinding.yaml
 
-```yaml
-kind: ClusterRoleBinding
-apiVersion: rbac.authorization.k8s.io/v1
-metadata:
-  name: jhub-ns-rb
-subjects:
-- kind: ServiceAccount
-  name: default
-  namespace: jhub-ns
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cluster-admin
-```
-
-`kubectl create -f ~/k8s_more/jhub-rolebinding.yml`
+`kubectl create -f ~/ilcm/kubernetes/jhub-rolebinding.yml`
 
 ## Installation
 

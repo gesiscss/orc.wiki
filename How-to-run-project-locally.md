@@ -18,7 +18,7 @@ minikube dashboard
 git clone
 cd zero-to-jupyterhub
 helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/.../ilcm/helm/config_v0_8_1_local.yaml -f ~/.../ilcm/helm/config_local.yaml --timeout=36000 --debug
-helm upgrade -f ~/.../ilcm/helm/config_v0_8_1_local.yaml -f ~/.../ilcm/helm/config_local.yam jhub ./jupyterhub --debug
+helm upgrade -f ~/.../ilcm/helm/config_v0_8_1_local.yaml -f ~/.../ilcm/helm/config_local.yaml jhub ./jupyterhub --debug
 
 echo $(minikube service proxy-public --namespace=jhub-ns --url)
 ```

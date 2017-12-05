@@ -40,6 +40,10 @@ This blog is also very useful:
 
 ### Before you begin
 
+[Building large clusters](https://kubernetes.io/docs/admin/cluster-large/)
+
+[Min resources on nodes](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/#before-you-begin)
+
 Stop nginx if running: `sudo systemctl stop nginx`
 
 List actively used ports: `netstat -ntlp | grep LISTEN`
@@ -103,6 +107,9 @@ journalctl -u kubelet
 ```
 
 ### Notes on initilazing kubernetes
+
+Initialize cluster on master node.
+
 ```bash
 Error while initializing connection to Kubernetes apiserver. This most likely means that the cluster is misconfigured (e.g., it has invalid apiserver certificates or service accounts configuration) or the --apiserver-host param points to a server that does not exist. Reason: Get https://10.96.0.1:443/version: dial tcp 10.96.0.1:443: i/o timeout
 Refer to the troubleshooting guide for more information: https://github.com/kubernetes/dashboard/blob/master/docs/user-guide/troubleshooting.md

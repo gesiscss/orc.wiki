@@ -344,7 +344,7 @@ kubectl create -f claim.yaml
 # Follow the documentation: https://github.com/kubernetes-incubator/external-storage/blob/master/nfs/docs/usage.md
 ```
 
-# Jupyterhub installation with Helm
+# JupyterHub installation with Helm
 
 ## Fix permissions error
 
@@ -377,6 +377,8 @@ Configure nginx
 ```bash
 cd /etc/nginx/conf.d
 sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
+cd /etc/nginx
+sudo ln -s ~/ilcm/nginx/proxy_pass_set_header proxy_pass_set_header
 sudo systemctl restart nginx
 ```
 
@@ -413,3 +415,8 @@ ALTER TABLE users ADD COLUMN eppn TEXT NOT NULL DEFAULT '';
 delete from users where id=4;
 update users set admin=true where id=5;
 ```
+# BinderHub installation with Helm
+
+helm install jupyterhub/binderhub --version=v0.1.0-397eb59 --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml                                   
+
+helm upgrade bhub jupyterhub/binderhub --version=v0.1.0-397eb59 -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml   

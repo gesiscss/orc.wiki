@@ -363,10 +363,10 @@ cd ~
 git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
 cd ~/zero-to-jupyterhub-k8s
 git checkout c3b2f00fd58dd14b7a82aeae5107eabfd40935ae
-helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml --timeout=36000 --debug
+helm install ./jupyterhub --name=jhub --namespace=jhub-ns -f ~/ilcm/helm/jupyterhub/config_v0_8_1.yaml -f ~/ilcm/helm/jupyterhub/secret.yaml --timeout=36000 --debug
 
 # to upgrade
-helm upgrade -f ~/ilcm/helm/config_v0_8_1.yaml -f ~/ilcm/helm/config.yaml jhub ./jupyterhub --debug
+helm upgrade -f ~/ilcm/helm/jupyterhub/config_v0_8_1.yaml -f ~/ilcm/helm/jupyterhub/secret.yaml jhub ./jupyterhub --debug --timeout=360000
 
 kubectl --namespace=jhub-ns describe pvc
 ```

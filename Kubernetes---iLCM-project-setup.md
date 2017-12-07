@@ -26,9 +26,16 @@ Table of Contents
 * [JupyterHub installation with Helm](#jupyterhub-installation-with-helm)
   * [Fix permissions error](#fix-permissions-error)
   * [Installation](#installation-1)
+     * [Example secret.yaml](#example-secretyaml)
   * [External Database - Postgresql](#external-database---postgresql)
 * [BinderHub installation with Helm](#binderhub-installation-with-helm)
-
+  * [Fix permissions error](#fix-permissions-error-1)
+  * [Installation](#installation-2)
+     * [Example secret.yaml](#example-secretyaml-1)
+     * [With base_url](#with-base_url)
+     * [Without base_url](#without-base_url)
+  * [External Database - Postgresql](#external-database---postgresql-1)
+  * [How to run locally](#how-to-run-locally)
       
 # Kubernetes
 
@@ -366,7 +373,7 @@ https://github.com/gesiscss/ilcm/blob/master/kubernetes/jhub-rolebinding.yaml
 
 https://zero-to-jupyterhub.readthedocs.io/en/latest/index.html
 
-```
+```bash
 cd ~
 git clone https://github.com/jupyterhub/zero-to-jupyterhub-k8s.git
 cd ~/zero-to-jupyterhub-k8s
@@ -379,9 +386,23 @@ helm upgrade -f ~/ilcm/helm/jupyterhub/config_v0_8_1.yaml -f ~/ilcm/helm/jupyter
 kubectl --namespace=jhub-ns describe pvc
 ```
 
-NOTE: edit jupyterhub proxy-public service yaml in dashboard: http "nodePort": xxxxx --> http "nodePort": 30443
+### Example secret.yaml
 
-Configure nginx
+To create a random token: `openssl rand -hex 32`
+
+```yaml
+hub:
+  # output of first execution of 'openssl rand -hex 32'
+  cookieSecret: "<output of `openssl rand -hex 32` command>"
+  db:
+    url: postgres+psycopg2://jhub:<password>@<host_ip>:5432/jhub_db
+  extraEnv: {'JUPYTERHUB_CRYPT_KEY': 'another <output of `openssl rand -hex 32` command>'}
+proxy:
+  # output of second execution of 'openssl rand -hex 32'
+  secretToken: "another <output of `openssl rand -hex 32` command>"
+```
+
+Configure nginx ([Nginx file](https://github.com/gesiscss/ilcm/blob/master/nginx/jhub_nginx_k8s.conf))
 ```bash
 cd /etc/nginx/conf.d
 sudo ln -s ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
@@ -409,28 +430,93 @@ Update config.yaml to use this external postgresql db and helm upgrade namespace
 hub:
   db:
     type: postgres
-    url: postgres+psycopg2://jhub:password@host_ip:5432/jhub_db
+    url: postgres+psycopg2://jhub:<password>@<host_ip>:5432/jhub_db
 ```
 
-
-Update users table:
-```sql
-# ALTER TABLE users ADD COLUMN persistent_id VARCHAR(2084) NOT NULL UNIQUE;
-ALTER TABLE users ADD COLUMN persistent_id VARCHAR(2084) NOT NULL DEFAULT '';
-ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT '';
-ALTER TABLE users ADD COLUMN eppn TEXT NOT NULL DEFAULT '';
-
-delete from users where id=4;
-update users set admin=true where id=5;
-```
 # BinderHub installation with Helm
 
-helm install jupyterhub/binderhub --version=v0.1.0-397eb59 --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml                                   
+Binder documentation: http://mybinder.readthedocs.io/en/latest/
 
-helm upgrade bhub jupyterhub/binderhub --version=v0.1.0-397eb59 -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml   
+BinderHub documentation: https://binderhub.readthedocs.io/en/latest/index.html
+
+Helm chart tarballs for deploying JupyterHub and BinderHub on a Kubernetes cluster: https://github.com/jupyterhub/helm-chart/tree/gh-pages
+
+## Fix permissions error
+
+`kubectl create -f ~/ilcm/kubernetes/bhub-rolebinding.yaml`
+
+## Installation
+
+### Example secret.yaml
+
+To create a random token: `openssl rand -hex 32`
+
+```yaml
+jupyterhub:
+    hub:
+      services:
+        binder:
+          apiToken: "another <output of `openssl rand -hex 32` command>"
+      db:
+        url: postgres+psycopg2://jhub:<password>@<host_ip>:5432/bhub_db
+    proxy:
+      secretToken: "<output of `openssl rand -hex 32` command>"
+
+#registry:
+#  password: 
+
+github:
+  accessToken: "Get this from GitHub"
+
+
+hub:
+  services:
+    binder:
+      apiToken: "same <output of `openssl rand -hex 32` command> as jupyterhub.hub.services.binder.apiToken"
+```
+
+### With `base_url`
+```bash
+cd ~/forks
+# this fork includes `base_url` feature for binderhub project
+git clone git@github.com:gesiscss/binderhub.git
+cd ~/forks/binderhub/helm-chart
+
+# check the required JupyterHub version
+cat ~/forks/binderhub/helm-chart/binderhub/requirements.yaml
+# Download required JupyterHub helm chart and extract it in ~/forks/binderhub/helm-chart/binderhub/charts
 
 helm install ./binderhub --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml --timeout=36000 --debug
 
 helm upgrade bhub ./binderhub -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml --debug --timeout=360000
+```
 
-`kubectl create -f ~/ilcm/kubernetes/bhub-rolebinding.yaml`
+### Without `base_url`
+
+Or to install specific version, first check [documentation](https://binderhub.readthedocs.io/en/latest/setup-binderhub.html)
+
+```bash
+# this version does not have `base_url` feature
+helm install jupyterhub/binderhub --version=v0.1.0-397eb59 --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml                                   
+
+helm upgrade bhub jupyterhub/binderhub --version=v0.1.0-397eb59 -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml   
+```
+
+
+To check nginx configuration ([Nginx file](https://github.com/gesiscss/ilcm/blob/master/nginx/jhub_nginx_k8s.conf)):
+```bash
+# bhub is for binder
+# bjhub is for jupyterhub of binder
+# nginx auth must be commented out because of communication between binder and jupyterhub.
+sudo vim ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
+```
+
+## External Database - Postgresql
+
+For external database, do [the same as done for jupyterhub](#external-database---postgresql))
+
+## How to run locally
+
+https://github.com/jupyterhub/binderhub/blob/master/CONTRIBUTING.md
+
+To run tests: `pytest -rsx`

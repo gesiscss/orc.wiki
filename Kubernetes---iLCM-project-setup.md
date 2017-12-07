@@ -36,7 +36,7 @@ Table of Contents
      * [Without base_url](#without-base_url)
   * [External Database - Postgresql](#external-database---postgresql-1)
   * [How to run locally](#how-to-run-locally)
-      
+
 # Kubernetes
 
 Follow [the official documentation](https://kubernetes.io/docs/setup/independent/install-kubeadm/) to install kubeadm
@@ -411,7 +411,7 @@ sudo ln -s ~/ilcm/nginx/proxy_pass_set_header proxy_pass_set_header
 sudo systemctl restart nginx
 ```
 
-- Extending jupyterhub setup: https://zero-to-jupyterhub.readthedocs.io/en/latest/extending-jupyterhub.html
+- Extending JupyterHub setup: https://zero-to-jupyterhub.readthedocs.io/en/latest/extending-jupyterhub.html
 - Configuration reference: https://zero-to-jupyterhub.readthedocs.io/en/latest/reference.html
 - Customize user experienve: https://zero-to-jupyterhub.readthedocs.io/en/latest/user-experience.html
 
@@ -478,13 +478,15 @@ hub:
 ### With `base_url`
 ```bash
 cd ~/forks
-# this fork includes `base_url` feature for binderhub project
+# this fork includes `base_url` feature for BinderHub project
 git clone git@github.com:gesiscss/binderhub.git
 cd ~/forks/binderhub/helm-chart
 
 # check the required JupyterHub version
 cat ~/forks/binderhub/helm-chart/binderhub/requirements.yaml
-# Download required JupyterHub helm chart and extract it in ~/forks/binderhub/helm-chart/binderhub/charts
+
+# Download required JupyterHub helm chart and extract it in 
+# ~/forks/binderhub/helm-chart/binderhub/charts
 
 helm install ./binderhub --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml --timeout=36000 --debug
 
@@ -506,14 +508,14 @@ helm upgrade bhub jupyterhub/binderhub --version=v0.1.0-397eb59 -f ~/ilcm/helm/b
 To check nginx configuration ([Nginx file](https://github.com/gesiscss/ilcm/blob/master/nginx/jhub_nginx_k8s.conf)):
 ```bash
 # bhub is for binder
-# bjhub is for jupyterhub of binder
-# nginx auth must be commented out because of communication between binder and jupyterhub.
+# bjhub is for JupyterHub of binder
+# nginx auth must be commented out because of communication between binder and JupyterHub.
 sudo vim ~/ilcm/deployment/nginx/jhub_nginx_test_k8s.conf jhub.conf
 ```
 
 ## External Database - Postgresql
 
-For external database, do [the same as done for jupyterhub](#external-database---postgresql))
+For external database, do [the same as done for jupyterhub](#external-database---postgresql)
 
 ## How to run locally
 

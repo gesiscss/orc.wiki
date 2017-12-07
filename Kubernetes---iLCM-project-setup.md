@@ -5,7 +5,7 @@ Table of Contents
 * [Kubernetes](#kubernetes)
      * [Before you begin](#before-you-begin)
      * [After installing docker, kubectl, kubeadm, kubelet](#after-installing-docker-kubectl-kubeadm-kubelet)
-     * [Kubelet Logs](#kubelet-logs)
+     * [Kubernetes Logs](#kubernetes-logs)
      * [Notes on initilazing kubernetes](#notes-on-initilazing-kubernetes)
      * [Manage tokens](#manage-tokens)
      * [Important while installing flannel](#important-while-installing-flannel)
@@ -23,10 +23,11 @@ Table of Contents
 * [nfs-provisioner](#nfs-provisioner)
      * [On all nodes:](#on-all-nodes)
      * [On master node:](#on-master-node)
-* [Jupyterhub installation with Helm](#jupyterhub-installation-with-helm)
+* [JupyterHub installation with Helm](#jupyterhub-installation-with-helm)
   * [Fix permissions error](#fix-permissions-error)
   * [Installation](#installation-1)
   * [External Database - Postgresql](#external-database---postgresql)
+* [BinderHub installation with Helm](#binderhub-installation-with-helm)
 
       
 # Kubernetes
@@ -100,10 +101,17 @@ ls -alh /etc/kubernetes/pki  # certs
 sudo ls -alh /var/lib/docker/containers
 ```
 
-### Kubelet Logs
+### Kubernetes Logs
 
 ```
 journalctl -u kubelet
+```
+
+https://zero-to-jupyterhub.readthedocs.io/en/latest/debug.html
+
+```bash
+kubectl --namespace=jhub describe pod <POD_NAME>
+kubectl --namespace=jhub logs <POD_NAME>
 ```
 
 ### Notes on initilazing kubernetes
@@ -352,7 +360,7 @@ kubectl create -f claim.yaml
 
 https://github.com/gesiscss/ilcm/blob/master/kubernetes/jhub-rolebinding.yaml
 
-`kubectl create -f ~/ilcm/kubernetes/jhub-rolebinding.yml`
+`kubectl create -f ~/ilcm/kubernetes/jhub-rolebinding.yaml`
 
 ## Installation
 
@@ -420,3 +428,9 @@ update users set admin=true where id=5;
 helm install jupyterhub/binderhub --version=v0.1.0-397eb59 --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml                                   
 
 helm upgrade bhub jupyterhub/binderhub --version=v0.1.0-397eb59 -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml   
+
+helm install ./binderhub --name=bhub --namespace=bhub-ns -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml --timeout=36000 --debug
+
+helm upgrade bhub ./binderhub -f ~/ilcm/helm/binderhub/secret.yaml -f ~/ilcm/helm/binderhub/config.yaml --debug --timeout=360000
+
+`kubectl create -f ~/ilcm/kubernetes/bhub-rolebinding.yaml`

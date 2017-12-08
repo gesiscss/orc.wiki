@@ -1,4 +1,4 @@
-# Jupyterhub
+# JupyterHub
 
 ## Installation
 

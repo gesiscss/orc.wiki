@@ -18,41 +18,44 @@ Better always first read certbot documentation. It is updated frequently:
 
 - https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx
 - https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-16-04
+
+NOTE: This documentation is for nginx version >= 1.13.6:
 ```
-# this docu is for nginx version >= 1.13.6
 cd /etc/nginx/conf.d
 sudo vim default.conf
-# replace server_name localhost; with server_name notebooks.gesis.org;
+# replace `server_name localhost;` with `server_name notebooks.gesis.org;`. then save and exit.
+
 sudo certbot --nginx certonly -d notebooks.gesis.org
-# COPY necessray lines! --> ex: /etc/nginx/jhub_test_conf.conf
+# COPY necessaray lines from the output of certbot to use in nginx conf file
+
 sudo vim default.conf
-# UNDO replace server_name localhost; with server_name notebooks.gesis.org;
+# UNDO: replace `server_name localhost;` with `server_name notebooks.gesis.org;`.
 ```
 
 For high-quality SSL configuration, we also generate Diffie-Helman parameters. This can take a few minutes:
 ```
 sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
-sudo vim # your nginx conf file -> ex: /etc/nginx/jhub_test_conf.conf
-# add this line in sever block
+
+# add this line in your nginx conf file in sever block
 ssl_dhparam /etc/ssl/certs/dhparam.pem;
 
 sudo nginx -t
 sudo systemctl restart nginx
 ```
 
-Auto renew every monday:
+## Auto renew every monday:
 
 `sudo crontab -e`:
 ```
-MAILTO=kenan.erdogan@gesis.org
+MAILTO=x.y@gesis.org
 # ssl/https certificate renewal - letsencrypt
 30 2 * * 1 /usr/bin/certbot renew
 ```
 
-Example conf:
+## Example nginx conf:
 
-http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html
+http://jupyterhub.readthedocs.io/en/latest/reference/config-examples.html#using-a-reverse-proxy
 
-[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/master/nginx/jhub_nginx.conf)
+[nginx with Let’s Encrypt as reverse proxy for jupyterhub](https://github.com/gesiscss/ilcm/blob/master/nginx/ilcm_k8s.conf)
 
-[nginx conf for Shibboleth FastCGI](Shibboleth-with-nginx#configuration)
+[nginx conf for Shibboleth FastCGI](https://github.com/gesiscss/ilcm/wiki/Shibboleth-with-nginx#configuration)

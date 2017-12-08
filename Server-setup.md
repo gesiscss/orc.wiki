@@ -15,19 +15,19 @@ https://git.gesis.org/WikiWho/wikiwho_api/wikis/server#show-full-hostname-and-gi
 # Conda
 
 ## Installation
+
+https://conda.io/docs/user-guide/install/index.html
+
 ```
-cd ~
-# https://www.anaconda.com/download/#linux
-wget "https://repo.continuum.io/archive/Anaconda3-5.0.0.1-Linux-x86_64.sh"
-bash Anaconda3-5.0.0.1-Linux-x86_64.sh 
-bash
 conda update conda -y
 conda upgrade --all -y
 ```
 ## Create a conda env
 ```
-conda create --name jh3 -y
-source activate jh3
+conda create --name <venv_name> -y
+# or with defining python version
+conda create --name <venv_name> python=3.6 -y
+source activate <venv_name>
 pip3 install --upgrade pip
 pip install --upgrade pip
 ```

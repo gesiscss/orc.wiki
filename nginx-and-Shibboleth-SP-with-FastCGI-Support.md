@@ -58,6 +58,7 @@ sudo mkdir /var/log/shibboleth
 ### Shibboleth FastCGI authorizer and responder services
 [Some info](https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPFastCGIConfig)
 
+Source: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 ```
 cd /etc/systemd/system

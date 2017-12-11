@@ -5,6 +5,7 @@ Sources:
 - https://github.com/nginx-shib/nginx-http-shibboleth
 - https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/CONFIG.rst
 - https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
+- https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
 - https://wiki.aai.dfn.de/de:shibsp
 - https://www.aai.dfn.de/dokumentation/service-provider/konfiguration/
 - https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPShibbolethXML
@@ -18,6 +19,11 @@ Implementation of this documentation is done on:
 - Shibboleth SP: 2.5.3
 
 ## Installation and Configuration
+
+Sources:
+- https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
+- http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx
+
 ```
 sudo apt-get install shibboleth-sp2-common \
     shibboleth-sp2-schemas \
@@ -56,9 +62,9 @@ sudo mkdir /var/log/shibboleth
 ```
 
 ### Shibboleth FastCGI authorizer and responder services
-[Some info](https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPFastCGIConfig)
+[Some info about Shibboleth FastCGI authorizer and responder](https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPFastCGIConfig)
 
-Source: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
+Source of service files: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 ```
 cd /etc/systemd/system
@@ -90,11 +96,6 @@ journalctl -xn  #  to get detailed log
 cd /var/log/shibboleth
 ```
 
-## Test shibboleth
-
-https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
-
-`sudo shibd -t`
 
 ## Shibboleth directories
 
@@ -108,7 +109,7 @@ https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
 
 ## Installation
 
-Source: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
+Source to install required version of nginx and installing required modules to allow nginx to work with Shibboleth: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 `cd /etc/apt/sources.list.d/`
 
@@ -164,6 +165,7 @@ sudo dpkg -i nginx-module-shibboleth_1.13.6_amd64.deb nginx-module-headersmore_1
 
 `ls -alh /etc/nginx/modules/`:
 ```
+# check if you have these files listed
 ngx_http_headers_more_filter_module-debug.so
 ngx_http_headers_more_filter_module.so
 ngx_http_shibboleth_module-debug.so
@@ -213,10 +215,3 @@ sudo systemctl restart nginx \
 sudo shibd -t && \
     nginx -t
 ```
-
-
-TODO explain shibo conf files
-
-TODO example nginx conf
-
-TODO explain and links to shibo eds

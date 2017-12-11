@@ -213,5 +213,5 @@ sudo systemctl restart nginx \
     shibauthorizer.service shibauthorizer.socket \
     shibd.service shibresponder.service shibresponder.socket
 sudo shibd -t && \
-    nginx -t
+    sudo nginx -t
 ```

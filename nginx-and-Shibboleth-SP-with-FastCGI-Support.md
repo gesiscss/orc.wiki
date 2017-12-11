@@ -1,42 +1,53 @@
-# Shibboleth SP with FastCGI Support
+# nginx and Shibboleth SP with FastCGI Support
 
-https://wiki.shibboleth.net/confluence/display/SHIB2/Integrating+Nginx+and+a+Shibboleth+SP+with+FastCGI
-
-https://github.com/nginx-shib/nginx-http-shibboleth
-
-Most important links:
+Sources:
+- https://wiki.shibboleth.net/confluence/display/SHIB2/Integrating+Nginx+and+a+Shibboleth+SP+with+FastCGI
+- https://github.com/nginx-shib/nginx-http-shibboleth
 - https://github.com/nginx-shib/nginx-http-shibboleth/blob/master/CONFIG.rst
 - https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 - https://wiki.aai.dfn.de/de:shibsp
 - https://www.aai.dfn.de/dokumentation/service-provider/konfiguration/
 - https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPShibbolethXML
 
+## Versions
+
+Implementation of this documentation is done on:
+
+- OS: Ubuntu 16.04.3 LTS
+- nginx:1.13.6
+- Shibboleth SP: 2.5.3
+
 ## Installation and Configuration
 ```
-sudo apt-get install shibboleth-sp2-common shibboleth-sp2-schemas shibboleth-sp2-utils
+sudo apt-get install shibboleth-sp2-common \
+    shibboleth-sp2-schemas \
+    shibboleth-sp2-utils
 
 # Service provider credential files
 # sudo shib-keygen  - we have to get certificates from DFN
-# # writing new private key to '/etc/shibboleth/sp-key.pem'
 cd /etc/shibboleth
-sudo openssl req -newkey rsa:2048 -sha256 -keyout key.pem -nodes -out request.pem -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
-# TODO next steps (http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx)
-
+sudo openssl req \
+    -newkey rsa:2048 \
+    -sha256 \
+    -keyout key.pem \
+    -nodes \
+    -out request.pem \
+    -subj '/C=DE/ST=Baden-Wuerttemberg/L=Mannheim/O=GESIS - Leibniz-Institut fuer Sozialwissenschaften e.V./OU=CSS/CN=notebooks-test.gesis.org'
+# For next steps, folow: http://intranet.gesis.intra/edv/Seiten/GESIS-CA.aspx
+# in ilcm project, obtained certificates are stored in ilcm repo in ingored directory
 sudo cp ~/ilcm/shibboleth/notebooks-test_gesis_org/cert-9294370318773125547423868721.pem sp-cert.pem
 sudo cp ~/ilcm/shibboleth/notebooks-test_gesis_org/key.pem  sp-key.pem
-# sudo ln -s cert-9294370318773125547423868721.pem sp-cert.pem
-# sudo ln -s key.pem sp-key.pem
+
+# Clone ilcm project
+cd ~
+git clone git@github.com:gesiscss/ilcm.git
 
 # Service provider conf files
 cd /etc/shibboleth
 sudo mv shibboleth2.xml shibboleth2.xml.backup
 sudo mv attribute-map.xml attribute-map.xml.backup
-# https://github.com/gesiscss/ilcm/blob/dev/shibboleth/conf/shibboleth2.xml
 sudo cp ~/ilcm/shibboleth/conf/shibboleth2_test.xml shibboleth2.xml
-# sudo ln -s ~/ilcm/shibboleth/conf/shibboleth2_test.xml shibboleth2.xml
-# https://github.com/gesiscss/ilcm/blob/dev/shibboleth/conf/attribute-map.xml
 sudo cp ~/ilcm/shibboleth/conf/attribute-map_test.xml  attribute-map.xml
-# sudo ln -s ~/ilcm/shibboleth/conf/attribute-map_test.xml attribute-map.xml
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.pem
 sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-aai.g2.pem
 
@@ -44,43 +55,37 @@ sudo wget --no-check-certificate https://www.aai.dfn.de/fileadmin/metadata/dfn-a
 sudo mkdir /var/log/shibboleth
 ```
 
-```
-sudo systemctl restart shibd.service
-sudo shibd -t
-```
-
 ### Shibboleth FastCGI authorizer and responder services
 [Some info](https://wiki.shibboleth.net/confluence/display/SHIB2/NativeSPFastCGIConfig)
 
-`cd /etc/systemd/system`
 
-https://github.com/gesiscss/ilcm/blob/dev/shibboleth/systemd
 ```
+cd /etc/systemd/system
 sudo cp ~/ilcm/shibboleth/systemd/shibauthorizer.socket shibauthorizer.socket
 sudo cp ~/ilcm/shibboleth/systemd/shibauthorizer.service shibauthorizer.service
 sudo cp ~/ilcm/shibboleth/systemd/shibresponder.socket shibresponder.socket
 sudo cp ~/ilcm/shibboleth/systemd/shibresponder.service shibresponder.service
-```
 
-```
 sudo systemctl enable shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
 sudo systemctl start shibauthorizer.socket shibauthorizer.service shibresponder.socket shibresponder.service
 ```
 
+Restart all shibboleth services and test shibboleth SP:
 ```
 sudo systemctl restart shibauthorizer.service shibauthorizer.socket shibd.service shibresponder.service shibresponder.socket
+# Run this command and fix errors if there are any. Repeat it until you get no more errors.
 sudo shibd -t
 ```
 
 ## Shibboleth logs
 ```
 sudo systemctl status shibd.service
-journalctl -u shibd.service
-...
-journalctl -u shibauthorizer.service
+journalctl -u shibd.service --follow
 journalctl -u shibauthorizer.service --follow
-journalctl -xn  #  to get detailed log!
+journalctl -u shibresponder.service --follow
+journalctl -xn  #  to get detailed log
 
+# There are also logs here
 cd /var/log/shibboleth
 ```
 
@@ -99,15 +104,17 @@ https://www.switch.ch/aai/docs/shibboleth/SWITCH/2.5/sp/deployment/?os=ubuntu
 - /etc/init.d -> Init script directory where the startup script for the shibd daemon is stored.
 
 # nginx
-https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 ## Installation
+
+Source: https://www.tcg.stanford.edu/2017/09/using-shibboleth-with-nginx/
 
 `cd /etc/apt/sources.list.d/`
 
 `sudo vim nginx.list`:
 
 ```
+# add following lines into the file
 deb http://nginx.org/packages/ubuntu/ xenial nginx
 deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 deb http://nginx.org/packages/mainline/ubuntu/ xenial nginx
@@ -119,9 +126,7 @@ cd ~
 curl -OL "http://nginx.org/keys/nginx_signing.key"
 sudo apt-key add nginx_signing.key
 sudo apt-get update
-# sudo apt-get install -t xenial nginx=1.13.*
-sudo apt-get install -t xenial nginx
-nginx -v
+sudo apt-get install -t xenial nginx=1.13.*
 ```
 
 `cd /etc/apt/preferences.d`
@@ -129,6 +134,7 @@ nginx -v
 `sudo vim nginx`:
 
 ```
+# add following lines into the file
 Package: nginx
 Pin: release o=nginx
 Pin-Priority: 600
@@ -198,9 +204,18 @@ sudo systemctl restart nginx
 
 [Dev nginx test conf](https://github.com/gesiscss/ilcm/blob/dev/nginx/jhub_nginx_test.conf)
 
-# Restart and test both
+# Restart nginx and all shibboleth services and test them
 ```
-sudo systemctl restart shibauthorizer.service shibauthorizer.socket shibd.service shibresponder.service shibresponder.socket nginx
-sudo shibd -t
-sudo nginx -t
+sudo systemctl restart nginx \
+    shibauthorizer.service shibauthorizer.socket \
+    shibd.service shibresponder.service shibresponder.socket
+sudo shibd -t && \
+    nginx -t
 ```
+
+
+TODO explain shibo conf files
+
+TODO example nginx conf
+
+TODO explain and links to shibo eds

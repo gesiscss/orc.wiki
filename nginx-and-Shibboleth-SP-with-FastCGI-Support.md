@@ -87,10 +87,10 @@ sudo shibd -t
 ## Shibboleth logs
 ```
 sudo systemctl status shibd.service
-journalctl -u shibd.service --follow
-journalctl -u shibauthorizer.service --follow
-journalctl -u shibresponder.service --follow
-journalctl -xn  #  to get detailed log
+sudo journalctl -u shibd.service --follow
+sudo journalctl -u shibauthorizer.service --follow
+sudo journalctl -u shibresponder.service --follow
+sudo journalctl -xn  #  to get detailed log
 
 # There are also logs here
 cd /var/log/shibboleth
